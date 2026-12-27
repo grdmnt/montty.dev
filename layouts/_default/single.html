@@ -1,0 +1,13 @@
+{{ define "main" }}
+<main id="main">
+<article class="article">
+{{ if eq .Section "posts" }}<a class="back" href="/posts/">&larr; posts</a>{{ end }}
+<h1>{{ .Title }}</h1>
+{{ if eq .Section "posts" }}<p class="meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time> &middot; {{ .ReadingTime }} min &middot; {{ .WordCount }} words</p>{{ end }}
+<div class="post">
+{{ .Content }}
+</div>
+{{ if eq .Section "posts" }}<a class="back" href="/posts/">&larr; all posts</a>{{ end }}
+</article>
+</main>
+{{ end }}

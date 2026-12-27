@@ -1,0 +1,13 @@
+{{ define "main" }}
+<main id="main">
+{{ partial "intro.html" . }}
+<div class="gallery">
+{{ range .Params.pieces }}
+<figure>
+<div class="tile"><img src="{{ .image }}" alt="Pixel art of {{ .name }} from {{ .from }}" width="210" height="210"></div>
+<figcaption><strong>{{ .name }}</strong><span>{{ .from }}</span></figcaption>
+</figure>
+{{ end }}
+</div>
+</main>
+{{ end }}

@@ -1,54 +1,28 @@
 baseURL = "https://montty.dev/"
 title = "montty.dev"
-theme = "PaperMod"
-languageCode = "en-us"
+languageCode = "en-au"
 
 enableRobotsTXT = true
-buildDrafts = false
-buildFuture = false
-buildExpired = false
+disableKinds = ["taxonomy", "term"]
 
 [minify]
 disableXML = true
 minifyOutput = true
 
 [params]
-env = "production"
-title = "montty.dev"
-description = "My corner of the internet where I write about tech, share what I've learned, and document my journey."
-keywords = ["Blog", "Portfolio", "PaperMod"]
-author = "Me"
-DateFormat = "January 2, 2006"
-defaultTheme = "light"
-disableThemeToggle = true
-ShowReadingTime = true
-ShowShareButtons = false
-ShowPostNavLinks = true
-ShowBreadCrumbs = true
-ShowCodeCopyButtons = true
-ShowWordCount = true
-ShowRssButtonInSectionTermList = true
-UseHugoToc = true
+description = "Monty builds small apps: Dinnit, Eat In and Farcast. Also pixel art."
 
-  [params.profileMode]
-  enabled = true
-  title = ""
-  subtitle = ""
-  imageUrl = ""
-  imageTitle = ""
+[[menus.main]]
+name = "apps"
+url = "/#apps"
+weight = 1
 
-    [[params.profileMode.buttons]]
-    name = "Home"
-    url = "/"
+[[menus.main]]
+name = "pixel art"
+url = "/pixel-art/"
+weight = 3
 
-    [[params.profileMode.buttons]]
-    name = "About"
-    url = "/about/"
-
-    [[params.profileMode.buttons]]
-    name = "Posts"
-    url = "/posts/"
-
-  [[params.socialIcons]]
-  name = "github"
-  url = "https://github.com/grdmnt"
+[[menus.main]]
+name = "github"
+url = "https://github.com/grdmnt"
+weight = 4

@@ -6,12 +6,12 @@ draft: false
 
 Hey! 👋
 
-I'm Monty, a software engineer who loves building stuff. These days, I'm working on backend systems at Nexl in Sydney. Over the years, I've worn different hats - from writing code at startups to co-founding a couple of my own ventures.
+I'm Monty, a tech lead in Sydney who loves building stuff. Over the years, I've worn different hats - from writing code at startups to co-founding a couple of my own ventures.
 
 ## What I've Been Up To
 I've had a pretty interesting journey in tech. Here's the quick version:
 
-Right now, I'm building backend systems at **Nexl** (2024). Before that, I spent some time at **Sentia** (2023-2024) working on all sorts of things - payment systems, matching algorithms, you name it. Ruby on Rails was my trusty companion there.
+These days I'm a tech lead. Before that, I spent some time at **Sentia** (2023-2024) working on all sorts of things - payment systems, matching algorithms, you name it. Ruby on Rails was my trusty companion there.
 
 I had a fun time working with **Ecliptic Ideas** (2019-2022) where I worked on The Wine Spies e-commerce platform. Started as an engineer, ended up leading the tech side of things. Did some cool stuff like building a wine storage system and a mystery wine box feature (think gacha boxes but wines!).
 

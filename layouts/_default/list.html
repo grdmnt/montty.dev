@@ -1,0 +1,18 @@
+{{ define "main" }}
+<main id="main">
+{{ partial "intro.html" . }}
+{{ range .RegularPages.GroupByDate "2006" }}
+<h2 class="year">{{ .Key }}</h2>
+{{ range .Pages }}
+<a class="post-row" href="{{ .RelPermalink }}">
+<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+<span class="post-row-body">
+<span class="post-row-title">{{ .Title }}</span>
+<span class="post-row-summary">{{ .Description | default (.Summary | plainify) }}</span>
+<span class="post-row-length">{{ .ReadingTime }} min</span>
+</span>
+</a>
+{{ end }}
+{{ end }}
+</main>
+{{ end }}

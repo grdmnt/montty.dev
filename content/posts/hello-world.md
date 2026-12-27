@@ -1,6 +1,7 @@
 ---
 title: "Hello World - A Developer's Journal"
 date: 2025-01-31
+description: "Welcome to my corner of the internet. This blog serves as my personal development journal, where I document interesting technical challenges, learnings, and experiences throughout my software engineering career."
 draft: false
 ---
 

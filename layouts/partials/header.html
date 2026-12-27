@@ -1,29 +1,14 @@
-{{- /* This is a modified version of the PaperMod header */ -}}
-<header class="header">
-    {{- if not (.Param "hideHeaderOnSingle") }}
-    <nav class="nav">
-        {{- if not (.Param "disableHeaderTitle") }}
-        {{- if not (eq .Kind "home") }}
-        <div class="logo">
-            <a href="{{ "" | absLangURL }}" accesskey="h" title="{{ .Site.Params.label.text | default .Site.Title }} (Alt + H)">
-                {{- if .Site.Params.label.icon }}
-                <img src="{{- .Site.Params.label.icon -}}" alt="logo" aria-label="logo"
-                    height="{{- .Site.Params.label.iconHeight | default " 30px" -}}">
-                {{- end -}}
-                {{- .Site.Title -}}
-            </a>
-        </div>
-        {{- end }}
-        {{- end }}
-        {{- if .Site.Menus.main }}
-        <ul class="menu" style="display: none;">
-            {{- range .Site.Menus.main }}
-            <li>
-                <a href="{{ .URL | absLangURL }}">{{ .Name }}</a>
-            </li>
-            {{- end }}
-        </ul>
-        {{- end }}
-    </nav>
-    {{- end }}
+{{- $page := . -}}
+<header class="site-header">
+<a class="site-name" href="/">{{ site.Title }}</a>
+<nav aria-label="Main">
+{{ range site.Menus.main -}}
+{{- $current := and (ne .URL "/#apps") (hasPrefix $page.RelPermalink .URL) -}}
+<a href="{{ .URL }}"{{ if $current }} aria-current="{{ cond (eq $page.RelPermalink .URL) "page" "true" }}"{{ end }}>{{ .Name }}</a>
+{{ end -}}
+<button class="theme-toggle" type="button" aria-label="Switch between light and dark mode">
+<svg class="to-dark" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+<svg class="to-light" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+</button>
+</nav>
 </header>

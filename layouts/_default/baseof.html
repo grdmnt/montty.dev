@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="{{ site.Language.LanguageCode }}" data-theme="light">
+<head>
+{{ partial "head.html" . }}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+{{ partial "header.html" . }}
+{{ block "main" . }}{{ end }}
+{{ partial "footer.html" . }}
+</div>
+</body>
+</html>
