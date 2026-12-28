@@ -37,7 +37,19 @@ const at = (i) => I.p * 6 - i; /* 0 to 1 while principle i is being read */
 const native = M.touch || /Apple/.test(navigator.vendor), rests = [...[native ? .5 : .15, 1.5, 2.5, 3.5, 4.5, 5.5].map((n) => [I, n / 6]), [S, .27], [S, .47], [S, .72], [S, .92]];
 /* Every block, and every part of Stark, catches the scroll once, so a hard flick can't run past several of them. What's left of a flick is
    ignored; a new one (or a finger that keeps pushing) moves on to the next block. */
-if (native) { root.classList.add('snap'); [...rests.slice(0, 6), ...[.04, .42, .8, 1.18, 1.56].map((n) => [S, n / 1.72]), [E, .35]].forEach(([pin, q]) => { const m = document.createElement('i'); m.className = 'rest'; m.style.setProperty('--q', q); pin.el.append(m); }); }
+if (native) {
+  root.classList.add('snap'); const apple = /Apple/.test(navigator.vendor); let now = null, down = false;
+  const marks = [[A, 0], ...rests.slice(0, 6), ...[.04, .42, .8, 1.18, 1.56].map((n) => [S, n / 1.72]), [E, .7875]].map(([pin, q]) => { const m = document.createElement('i'); m.className = 'rest'; m.style.setProperty('--q', q); pin.el.append(m); return {m, y: () => pin.top + q * pin.len}; });
+  /* Chrome doesn't reliably honour "stop at every one" on a hard flick, so there only the neighbours of the current stop are switched on.
+     Safari does honour it, and must keep them all: it remembers stops by number, and jumps to another one when the list changes. */
+  const reach = (i) => { if (apple) i = -1; if (i === now) return; now = i; marks.forEach(({m}, k) => m.classList.toggle('live', i < 0 || Math.abs(k - i) < 2)); };
+  const here = () => { let b = 0; marks.forEach((n, k) => { if (Math.abs(n.y() - scrollY) < Math.abs(marks[b].y() - scrollY)) b = k; }); return b; };
+  reach(-1);
+  addEventListener('touchstart', () => { down = true; reach(here()); }, {passive: true});
+  for (const e of ['touchend', 'touchcancel']) addEventListener(e, (v) => { down = v.touches.length > 0; }, {passive: true});
+  let far = false; for (const e of ['keydown', 'mousedown']) addEventListener(e, () => { far = true; reach(-1); }); for (const e of ['touchstart', 'wheel']) addEventListener(e, () => { far = false; }, {passive: true});
+  M.tick(() => { if (!down && !far && M.settled()) reach(here()); });
+}
 else {
   let was = scrollY, stop = null, since = 0, free = false, touched = false, lastWheel = 0, rate = 0, first = 0, low = 0, way = 0;
   const catchAt = (i, now) => { stop = i; since = now; touched = false; first = low = rate; };
@@ -166,9 +178,9 @@ function stark(p) {
 const cards = {arrive: all('#arrive .say'), stark: all('#stark .say'), end: all('#end .say')}, was = {};
 const turnTo = (name, i) => { if (was[name] === i) return; was[name] = i; cards[name].forEach((s, k) => { s.classList.toggle('on', k === i); s.classList.toggle('past', k < i); }); };
 const T = [.17, .36, .575, .81, .985];
-/* With snapping, the stops are closer together than the scenes were drawn for, so the way through them is mapped here. */
+/* With snapping, the stops are spaced differently from the scenes, so the way through them is mapped here. */
 const track = [[0, 0], [.42, .27], [.8, .47], [1.18, .72], [1.56, .92], [1.72, 1]];
-const remap = () => { const r = S.near; S.near = r < 0 ? r * 2.6 : r < .42 ? r * 2.057 : r + .444; let k = 1; while (k < track.length - 1 && r > track[k][0]) k++; const [[a, u], [b, v]] = [track[k - 1], track[k]]; S.p = lerp(u, v, seg(r, a, b)); };
+const remap = () => { const r = S.near / 2; E.p = clamp(E.near / 1.8); S.near = r < 0 ? r * 2.6 : r < .42 ? r * 2.057 : r + .444; let k = 1; while (k < track.length - 1 && r > track[k][0]) k++; const [[a, u], [b, v]] = [track[k - 1], track[k]]; S.p = lerp(u, v, seg(r, a, b)); };
 M.tick(() => {
   if (native) remap();
   const {vh} = M, s = S.near > 0 ? S.p : 0, all2 = clamp(M.sy / Math.max(1, M.docH - vh)), dusk = smooth(seg(S.near, .2, .8)) * (1 - smooth(seg(E.p, .02, .26)));

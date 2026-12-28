@@ -63,10 +63,11 @@ h1,.big{font-size:clamp(25px,5.4vw,76px);line-height:1.3;font-weight:800;letter-
 
 /* Resting places for browsers that do their own scrolling: see "native" in work.js. */
 .pin{position:relative}.rest{position:absolute;left:0;width:1px;height:1px;top:calc((100% - 100vh)*var(--q));top:calc((100% - 100svh)*var(--q));pointer-events:none}
-.snap{scroll-snap-type:y proximity}.snap .rest{scroll-snap-align:start;scroll-snap-stop:always}
+.snap{scroll-snap-type:y mandatory}.snap .rest.live{scroll-snap-align:start;scroll-snap-stop:always}
 #visor,.mate,#heard{will-change:transform,opacity}
-/* There the stops are about a third of a screen apart, so one light swipe always reaches the next. See "remap" in work.js. */
-.snap #inside{height:310vh;height:310svh;margin-top:-60vh;margin-top:-60svh}.snap #stark{height:272vh;height:272svh;margin-top:-84vh;margin-top:-84svh}.snap #end{margin-top:-106vh;margin-top:-106svh}
+/* There the stops are three quarters of a screen apart, further than a thumb travels in one flick, and the page only ever rests on a stop:
+   any flick, light or hard, moves exactly one. The markers are placed from work.js, where "remap" ties them to the scenes. */
+.snap #inside{height:550vh;height:550svh;margin-top:-62.5vh;margin-top:-62.5svh}.snap #stark{height:444vh;height:444svh;margin-top:-70.5vh;margin-top:-70.5svh}.snap #end{height:180vh;height:180svh;margin-top:-112vh;margin-top:-112svh}
 .snap .hold{pointer-events:none}
 
 /* Phones get a sky cut down to the part they show. */
