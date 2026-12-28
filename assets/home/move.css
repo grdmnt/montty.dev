@@ -111,3 +111,5 @@
 [data-theme=dark] .dawn{background:#000 url(farcast-stars.webp) top/100% auto no-repeat}[data-theme=dark] .dawn b{background:url(farcast-moon.webp) center/100% no-repeat}
 [data-theme=dark] .farcast{background:#151a18;border-color:#2b3632;color:#f3f2ea}[data-theme=dark] .farcast .app-text p{color:#a9bbb2}[data-theme=dark] .farcast .tag{color:#8fdcb8}
 [data-theme=dark] .farcast .button{background:#4fb48c;color:#0b1511}[data-theme=dark] .farcast .button:focus-visible{outline-color:#8fdcb8}
+
+.flung{position:fixed;left:0;top:0;z-index:47;display:grid;place-items:center;background:var(--bg);color:var(--fg);box-shadow:0 16px 30px rgba(24,28,80,.35);pointer-events:none}

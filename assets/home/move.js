@@ -3,7 +3,7 @@ let onSky = () => {};
 const {lerp, seg, smooth, inOut, out, clamp} = M, $ = (i) => document.getElementById(i), root = document.documentElement;
 document.querySelector('.theme-toggle').addEventListener('click', () => { const t = root.dataset.theme === 'dark' ? 'light' : 'dark'; root.dataset.theme = t; dress(t === 'dark'); onSky(t); });
 /* Farcast's screens follow the theme. The night ones are fetched early so the switch doesn't blink. */
-const nights = [['#far img:nth-child(2)', '/home/farcast-today.webp', '/home/farcast-midnight.webp'], ['.time > img', '/home/farcast-today-sky.webp', '/home/farcast-midnight-today-sky.webp'], ['#later', '/home/farcast-5-years-sky.webp', '/home/farcast-midnight-5-years-sky.webp']];
+const nights = [['#far img:nth-child(1)', '/home/farcast-today.webp', '/home/farcast-midnight.webp'], ['.time > img', '/home/farcast-today-sky.webp', '/home/farcast-midnight-today-sky.webp'], ['#later', '/home/farcast-5-years-sky.webp', '/home/farcast-midnight-5-years-sky.webp']];
 const dress = (dark) => nights.forEach(([q, day, night]) => { document.querySelector(q).src = dark ? night : day; });
 addEventListener('load', () => setTimeout(() => [...nights.map((n) => n[2]), '/home/farcast-moon.webp', '/home/farcast-stars.webp'].forEach((f) => { new Image().src = f; }), 1500));
 
@@ -129,7 +129,7 @@ const co = M.companion({
     tilt = lerp(tilt, clamp((c.x - (c.px ?? c.x)) * 1.4, -14, 14), .12); c.px = c.x; c.el.style.setProperty('--tilt', tilt.toFixed(1) + 'deg');
   },
   beats: beats = [
-    {id: 'fun', thru: true, when: () => !ink.done && M.y < M.vh * .3, async run(c) { try { await c.go(ink.spot, 900, .15); ink.start(); while (!ink.done) await c.wait(60); await c.say('there. fixed it.'); } finally { ink.finish(); } }},
+    {id: 'fun', thru: true, when: () => (!ink.done || ink.said) && M.y < M.vh * .3, async run(c) { try { ink.said = true; await c.go(ink.spot, 900, .15); ink.start(); while (!ink.done) await c.wait(60); await c.say('there. fixed it.'); } finally { ink.said = false; ink.finish(); } }},
     {id: 'fast', when: () => fast, async run(c) { try { await c.go(berth, 1300, .12); await c.say('you read so fast, I can barely keep up.'); } finally { fast = false; this.done = false; } }},
     {id: 'hi', once: true, when: () => M.y < M.vh * .12, async run(c) { co.x = M.vw + 40; co.y = M.vh * .62; await c.go(berth, 1500, .22); await c.say('oh hi. still building these.'); rude.at = performance.now() + 3500; }},
     /* Give someone time to read the introduction, and the pointer reads it too. */
@@ -138,7 +138,7 @@ const co = M.companion({
     /* Hover the name and it owns up to the spelling. It finishes the line even if you leave early. */
     {id: 'tty', still: true, when: () => asked, async run(c) { try { await c.go(at(logo, .82, .92), 650, .18); c.tap(); await c.say('“monty.dev” was unavailable, so I had to force the tty joke.'); } finally { asked = false; this.done = false; } }},
     /* Day and night each get a remark. */
-    {id: 'sky', still: true, when: () => !!sky2, async run(c) { const k = sky2; try { await c.go(at(document.querySelector('.theme-toggle'), .3, .95), 750, .18); await c.say(k.line); } finally { this.done = false; if (sky2 === k) sky2 = null; } }},
+    {id: 'sky', still: true, when: () => !!sky2, async run(c) { const k = sky2; try { if (k.toss) { await c.go(at(toggle, .3, .95), 750, .18); await toss(c); } else await c.say(k.line, k.line.length > 34 ? 2600 : undefined); } finally { this.done = false; if (sky2 === k) sky2 = null; if (k.toss) lose(); } }},
     /* It opens the real reason behind an app, and stays beside it until you look away. */
     {id: 'why', thru: true, when: () => !!why, async run(c) { const b = why, r = b.firstElementChild.getBoundingClientRect(), far = M.mouse.on && M.mouse.x > r.left + r.width / 2; try { await c.go(at(b.firstElementChild, M.mouse.on && !M.small ? (far ? .04 : .96) : b.closest('#eat-in') && !M.small ? .04 : .96, .75), 620, .18); c.tap(); reveal(b); await new Promise((r) => { letGo = r; }); } finally { this.done = false; if (why === b) shut(); } }},
     {id: 'end', when: () => T.p > .3, async run(c) { await c.go(at($('more'), .92, .8), 1000, .2); c.tap(); await c.wait(1600); }}
@@ -159,7 +159,19 @@ for (const ev of ['pointerenter', 'focus']) logo.addEventListener(ev, () => { if
   addEventListener('keydown', () => more.classList.remove('quiet')); more.addEventListener('blur', () => more.classList.remove('quiet'));
   addEventListener('hashchange', route); addEventListener('message', (e) => { if (!frame || e.source !== frame.contentWindow) return; if (e.data === 'montty:ready') ready(); if (e.data === 'montty:home') { history.replaceState(null, '', location.pathname + location.search); close(); } }); if (location.hash) route();
 }
-onSky = (t) => { if (!co.on || M.calm || M.intro < 1) return; shut(); beats.find((b) => b.id === 'sky').done = false; sky2 = {line: t === 'dark' ? 'nice time to stargaze.' : 'oh, I thought you’d like the stars.'}; M.co.play('sky'); };
+/* It puts up with the light switch for a while. After that, the switch goes. A reload brings it back. */
+let flips = 0, flung = null; const toggle = document.querySelector('.theme-toggle'), moods = ['can you make up your mind?', 'please, the screen flashing is making my eyes hurt.', 'one more time and I’m deleting that.'];
+const lose = () => { if (!toggle.isConnected) return; const go = toggle.previousElementSibling; if (toggle.matches(':focus-visible')) go.focus({preventScroll: true}); toggle.remove(); };
+async function toss(c) {
+  const r = toggle.getBoundingClientRect(), el = toggle.cloneNode(true), side = r.left > M.vw / 2 ? -1 : 1; el.setAttribute('aria-hidden', 'true'); el.tabIndex = -1; el.className = 'theme-toggle flung'; el.style.width = r.width + 'px'; el.style.height = r.height + 'px'; document.body.append(el);
+  flung = {el, x: r.left, y: r.top, a: 0, dx: r.left - c.x, dy: r.top - c.y, held: true}; toggle.style.visibility = 'hidden'; c.tap();
+  const from = [co.x, co.y]; await c.wait(220); await c.go(() => [from[0] - side * 14, from[1] + 96], 420, .1); await c.wait(160);
+  toggle.animate([{width: r.width + 'px'}, {width: 0, padding: 0, marginLeft: '-6px'}], {duration: 380, delay: 200, easing: 'ease-in-out', fill: 'forwards'}).id = 'shut'; toggle.style.minWidth = 0; toggle.style.overflow = 'hidden';
+  await c.go(() => [clamp(from[0] + side * 150, 60, M.vw - 60), from[1] + 34], 190, 0); Object.assign(flung, {held: false, vx: side * M.vw * .95, vy: -M.vh * .35, w: side * 720});
+  await c.wait(620); await c.say('much better.');
+}
+M.tick(() => { if (!flung) return; const f = flung, s = M.dt / 1000; if (f.held) { f.x = co.x + f.dx; f.y = co.y + f.dy; } else { f.vy += M.vh * 2.6 * s; f.x += f.vx * s; f.y += f.vy * s; f.a += f.w * s; if (f.y > M.vh + 120) { f.el.remove(); flung = null; return; } } f.el.style.transform = `translate(${f.x}px,${f.y}px) rotate(${f.a}deg)`; });
+onSky = (t) => { if (!co.on || M.calm || M.intro < 1) return; shut(); beats.find((b) => b.id === 'sky').done = false; flips++; sky2 = flips > 5 ? {toss: true} : {line: moods[flips - 3] || (t === 'dark' ? 'nice time to stargaze.' : 'oh, I thought you’d like the stars.')}; M.co.play('sky'); };
 const whys = [...document.querySelectorAll('.why')], card = (b) => $(b.getAttribute('aria-describedby'));
 document.body.append(...document.querySelectorAll('.reason'));
 document.querySelectorAll('.grid .n, .day').forEach((n) => n.style.setProperty('--d', [...n.parentNode.querySelectorAll(n.matches('.day') ? '.day' : '.n')].indexOf(n)));
