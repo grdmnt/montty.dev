@@ -34,7 +34,7 @@ function physics() { clock = Math.min(clock + M.dt, 50); while (clock >= 16.6) {
 const at = (i) => I.p * 6 - i; /* 0 to 1 while principle i is being read */
 /* Safari and phones keep scrolling on their own while a script tries to hold the page still, and the two fight over it.
    There, the same resting places are ordinary scroll snap points instead. */
-const native = M.touch || /Apple/.test(navigator.vendor), rests = [...[0, 1, 2, 3, 4, 5].map((i) => [I, (i + .5) / 6]), [S, .27], [S, .47], [S, .72], [S, .92]];
+const native = M.touch || /Apple/.test(navigator.vendor), rests = [...[.15, 1.5, 2.5, 3.5, 4.5, 5.5].map((n) => [I, n / 6]), [S, .27], [S, .47], [S, .72], [S, .92]];
 /* Every block, and every part of Stark, catches the scroll once, so a hard flick can't run past several of them. What's left of a flick is
    ignored; a new one (or a finger that keeps pushing) moves on to the next block. */
 if (native) { root.classList.add('snap'); rests.forEach(([pin, q]) => { const m = document.createElement('i'); m.className = 'rest'; m.style.setProperty('--q', q); pin.el.append(m); }); }
@@ -65,7 +65,7 @@ const set = (el, transform, k, read) => { el.style.transform = transform; el.sty
 function stack() {
   const {vw, vh, small, calm, t} = M, fun = calm ? 0 : 1, q = S.near, done = E.p > .3 && !small, away = q > .42;
   if (!stood && M.intro >= .1) { stood = true; pour(.6); }
-  side = -1; for (let i = 0; i < 6; i++) if (at(i) > .06 && at(i) < .9 && q < -.8) side = i;
+  side = -1; for (let i = 0; i < 6; i++) if ((i ? at(i) > .06 : I.near > (small ? -.7 : -.5)) && at(i) < .9 && q < -.8) side = i; /* the first one comes up as the introduction leaves */
   const e = 1 - Math.exp(-M.dt / 220), mx = M.mouse.on && !held ? M.mouse.x / vw - .5 : 0, my = M.mouse.on && !held ? M.mouse.y / vh - .5 : 0; sway = lerp(sway, mx * 14, e); nod = lerp(nod, -my * 10, e);
   const cube = q > -.72 && !done, join = calm ? (cube ? 1 : 0) : inOut(seg(q, -.72, -.05)), swell = calm ? (q > .72 ? 1 : 0) : inOut(seg(q, .7, 1.25)), [tx, ty] = [lerp(vw / 2, cx || vw / 2, swell), lerp(vh / 2, cy || vh / 2, swell)], size = Math.min(vw * .27, vh * .22), [gx, gy] = [-22 + Math.sin(t * .7) * 3 * fun, -34 + (q * 22) * fun];
   if (!cube && blocks[0].mode === 'cube') blocks.forEach((n) => { if (done) return; n.mode = 'off'; loosen(n, n.x, n.y, n.a); n.k = b / B; });
