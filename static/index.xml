@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>montty.dev</title>
     <link>/</link>
     <description>Recent content on montty.dev</description>
-    <generator>Hugo -- 0.142.0</generator>
-    <language>en-us</language>
+    <generator>Hugo</generator>
+    <language>en-au</language>
     <lastBuildDate>Fri, 31 Jan 2025 00:00:00 +0000</lastBuildDate>
     <atom:link href="/index.xml" rel="self" type="application/rss+xml" />
     <item>
@@ -13,31 +13,21 @@
       <link>/about/</link>
       <pubDate>Fri, 31 Jan 2025 00:00:00 +0000</pubDate>
       <guid>/about/</guid>
-      <description>&lt;p&gt;Hey! 👋&lt;/p&gt;
-&lt;p&gt;I&amp;rsquo;m Monty, a software engineer who loves building stuff. These days, I&amp;rsquo;m working on backend systems at Nexl in Sydney. Over the years, I&amp;rsquo;ve worn different hats - from writing code at startups to co-founding a couple of my own ventures.&lt;/p&gt;
-&lt;h2 id=&#34;what-ive-been-up-to&#34;&gt;What I&amp;rsquo;ve Been Up To&lt;/h2&gt;
-&lt;p&gt;I&amp;rsquo;ve had a pretty interesting journey in tech. Here&amp;rsquo;s the quick version:&lt;/p&gt;
-&lt;p&gt;Right now, I&amp;rsquo;m building backend systems at &lt;strong&gt;Nexl&lt;/strong&gt; (2024). Before that, I spent some time at &lt;strong&gt;Sentia&lt;/strong&gt; (2023-2024) working on all sorts of things - payment systems, matching algorithms, you name it. Ruby on Rails was my trusty companion there.&lt;/p&gt;</description>
+      <description>&lt;p&gt;Hey! 👋&lt;/p&gt;&#xA;&lt;p&gt;I&amp;rsquo;m Monty, a tech lead in Sydney who loves building stuff. Over the years, I&amp;rsquo;ve worn different hats - from writing code at startups to co-founding a couple of my own ventures.&lt;/p&gt;&#xA;&lt;h2 id=&#34;what-ive-been-up-to&#34;&gt;What I&amp;rsquo;ve Been Up To&lt;/h2&gt;&#xA;&lt;p&gt;I&amp;rsquo;ve had a pretty interesting journey in tech. Here&amp;rsquo;s the quick version:&lt;/p&gt;&#xA;&lt;p&gt;These days I&amp;rsquo;m a tech lead. Before that, I spent some time at &lt;strong&gt;Sentia&lt;/strong&gt; (2023-2024) working on all sorts of things - payment systems, matching algorithms, you name it. Ruby on Rails was my trusty companion there.&lt;/p&gt;</description>
     </item>
     <item>
       <title>Hello World - A Developer&#39;s Journal</title>
       <link>/posts/hello-world/</link>
       <pubDate>Fri, 31 Jan 2025 00:00:00 +0000</pubDate>
       <guid>/posts/hello-world/</guid>
-      <description>&lt;p&gt;Welcome to my corner of the internet. This blog serves as my personal development journal, where I document interesting technical challenges, learnings, and experiences throughout my software engineering career.&lt;/p&gt;
-&lt;h2 id=&#34;what-to-expect&#34;&gt;What to Expect&lt;/h2&gt;
-&lt;p&gt;Don&amp;rsquo;t expect polished tutorials or comprehensive guides. These are primarily my notes and observations - raw, practical, and focused on things I want to remember. I&amp;rsquo;ll be writing about:&lt;/p&gt;
-&lt;ol&gt;
-&lt;li&gt;
-&lt;p&gt;&lt;strong&gt;Technical Challenges&lt;/strong&gt;&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;Interesting problems I&amp;rsquo;ve encountered&lt;/li&gt;
-&lt;li&gt;Solutions worth remembering&lt;/li&gt;
-&lt;li&gt;Performance optimizations&lt;/li&gt;
-&lt;/ul&gt;
-&lt;/li&gt;
-&lt;li&gt;
-&lt;p&gt;&lt;strong&gt;Architecture Decisions&lt;/strong&gt;&lt;/p&gt;</description>
+      <description>&lt;p&gt;Welcome to my corner of the internet. This blog serves as my personal development journal, where I document interesting technical challenges, learnings, and experiences throughout my software engineering career.&lt;/p&gt;&#xA;&lt;h2 id=&#34;what-to-expect&#34;&gt;What to Expect&lt;/h2&gt;&#xA;&lt;p&gt;Don&amp;rsquo;t expect polished tutorials or comprehensive guides. These are primarily my notes and observations - raw, practical, and focused on things I want to remember. I&amp;rsquo;ll be writing about:&lt;/p&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;&lt;strong&gt;Technical Challenges&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Interesting problems I&amp;rsquo;ve encountered&lt;/li&gt;&#xA;&lt;li&gt;Solutions worth remembering&lt;/li&gt;&#xA;&lt;li&gt;Performance optimizations&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;/li&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;&lt;strong&gt;Architecture Decisions&lt;/strong&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>pixel art</title>
+      <link>/pixel-art/</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>/pixel-art/</guid>
+      <description>&lt;p&gt;What I draw when I need a break from code. Right now that&amp;rsquo;s anime characters, redrawn in a small pixel grid.&lt;/p&gt;</description>
     </item>
   </channel>
 </rss>

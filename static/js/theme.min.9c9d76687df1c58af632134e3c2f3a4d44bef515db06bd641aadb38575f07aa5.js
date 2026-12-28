@@ -1,0 +1,1 @@
+document.querySelector(".theme-toggle").addEventListener("click",()=>{const e=document.documentElement.dataset.theme==="dark"?"light":"dark";setTheme(e);try{localStorage.setItem("theme",e)}catch{}})
