@@ -31,7 +31,7 @@ const fly = (j, to) => {
   p.go = p.el.animate(frames, {duration: clamp(420 + far * .5, 480, 820)});
 };
 /* A little slack when going back, so an icon on the edge doesn't flutter between two places. The line in the tray marks the app on show. */
-const flock = () => { const {vh, y} = M; apps.forEach((s, j) => { const to = +(y / vh > .13 + j * .05 - (phase[j] > 0 ? .05 : 0)), n = (y - s.pin.top) / vh; if (to !== phase[j]) fly(j, to); tray[j].classList.toggle('now', n > -.5 && n <= s.pin.len / vh + .5); }); tray[0].parentNode.classList.toggle('open', phase.some((p) => p > 0)); };
+const flock = () => { const {vh, y} = M; apps.forEach((s, j) => { const to = +(y / vh > .13 + j * .05 - (phase[j] > 0 ? .05 : 0)), n = (y - s.pin.top) / vh, next = apps[j + 1] ? apps[j + 1].pin : T; if (to !== phase[j]) fly(j, to); tray[j].classList.toggle('now', n > -.5 && y <= next.top - vh * .5); }); tray[0].parentNode.classList.toggle('open', phase.some((p) => p > 0)); };
 
 let docLen = 1, px = 0, py = 0; M.onSize(() => { docLen = Math.max(1, root.scrollHeight - M.vh); });
 
