@@ -1,0 +1,13 @@
+{{- $picture := .page.Params.sharePicture | default "/home/share.jpg" -}}
+{{- $title := .page.Params.shareTitle | default (cond .page.IsHome site.Params.shareTitle .page.Title) -}}
+<meta property="og:type" content="{{ cond (and (eq .page.Section "posts") .page.IsPage) "article" "website" }}">
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta property="og:title" content="{{ $title }}">
+<meta property="og:description" content="{{ .description }}">
+<meta property="og:url" content="{{ .page.Permalink }}">
+<meta property="og:image" content="{{ $picture | absURL }}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ .page.Params.shareAlt | default site.Params.shareAlt }}">
+<meta name="twitter:card" content="summary_large_image">

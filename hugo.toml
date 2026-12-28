@@ -10,7 +10,11 @@ disableXML = true
 minifyOutput = true
 
 [params]
-description = "Monty builds small apps: Dinnit, Eat In and Farcast."
+description = "Hi, I'm Monty, a tech lead in Sydney. I make small apps in my spare time, usually because some everyday thing bugged me and I couldn't leave it alone."
+# The link preview shown when the site is shared. Give a changed picture a new
+# file name: apps keep the old one for as long as the address stays the same.
+shareTitle = "Monty builds fun apps"
+shareAlt = "Monty builds fun apps for the bill at dinner, the week's meals, the years ahead."
 
 [[menus.main]]
 name = "apps"

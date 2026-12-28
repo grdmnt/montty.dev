@@ -113,3 +113,5 @@
 [data-theme=dark] .farcast .button{background:#4fb48c;color:#0b1511}[data-theme=dark] .farcast .button:focus-visible{outline-color:#8fdcb8}
 
 .flung{position:fixed;left:0;top:0;z-index:47;display:grid;place-items:center;background:var(--bg);color:var(--fg);box-shadow:0 16px 30px rgba(24,28,80,.35);pointer-events:none}
+
+html.wait body>:not(#desk){visibility:hidden}

@@ -199,3 +199,5 @@ M.tick(() => { if (!why) return; if (Math.abs(M.y - whyY) > M.vh * .1) shut(); e
 
  M.start();
 }
+
+requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('wait')));

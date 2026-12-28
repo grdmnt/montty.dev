@@ -4,6 +4,11 @@
 {{ partial "home-head.html" (dict "page" . "css" (slice "home/main.css" "home/motion.css" "home/move.css")) }}
 </head>
 <body>
+<script>
+// Keeps the unplaced pictures out of sight until move.js has put them in position.
+document.documentElement.classList.add('wait');
+setTimeout(() => document.documentElement.classList.remove('wait'), 10000);
+</script>
 <div id="desk"></div><div id="sky" aria-hidden="true"><img src="/home/day.webp" alt=""><img class="n" src="/home/night.webp" alt=""></div>
 <div id="far" aria-hidden="true"><img src="/home/farcast-today.webp" alt=""><img src="/home/eat-in-phone.webp" alt=""><img src="/home/dinnit-table-3.webp" alt=""></div>
 <div id="page">
