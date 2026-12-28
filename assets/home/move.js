@@ -9,11 +9,14 @@ addEventListener('load', () => setTimeout(() => [...nights.map((n) => n[2]), '/h
 
 const page = $('page'), icons = [...$('icons').children], slots = [...document.querySelectorAll('.slot')], tray = [...document.querySelectorAll('.tray a')];
 const apps = [...document.querySelectorAll('.scene')].map((el) => ({pin: M.pin(el), card: el.querySelector('.app'), land: el.querySelector('.land'), a: el.id === 'dinnit' ? el.querySelector('.float').children : el.querySelectorAll('.float img'), float: el.querySelector('.float')}));
+/* Once an icon has landed it is swapped for a copy that sits in the page itself, so it scrolls with its card or its line
+   instead of being placed again on every frame, which Safari shows a moment late. */
+const seat = (el, j) => { const c = icons[j].cloneNode(); c.className = 'seat'; el.append(c); return c; }, seats = apps.map((s, j) => [seat(slots[j], j), seat(s.land, j)]);
 const box = (el) => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.width]; }, mix = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 apps.forEach((s) => { s.pin.el.dataset.at = .3; });
 M.introMs = 2600; M.introHold = 200;
 const T = M.pin($('about')), sky = [...document.querySelectorAll('#sky img')], far = [...$('far').children], ends = [...document.querySelectorAll('.gather i')];
-let docLen = 1, px = 0, py = 0; M.onSize(() => { docLen = Math.max(1, root.scrollHeight - innerHeight); });
+let docLen = 1, px = 0, py = 0; M.onSize(() => { docLen = Math.max(1, root.scrollHeight - M.vh); });
 
 M.tick(() => {
   const {vw, vh, small} = M, i = M.intro;
@@ -21,7 +24,7 @@ M.tick(() => {
   /* 1. the three app icons land in a small window of sky, and it opens out into the page */
   const S0 = small ? 58 : 76, G0 = 18, P0 = 24;
   if (i < 1) {
-    const o = inOut(seg(i, .46, .92)), born = out(seg(i, 0, .16)), w = lerp((S0 * 3 + G0 * 2 + P0 * 2) * lerp(.5, 1, born), vw, o), h = lerp((S0 + P0 * 2) * lerp(.5, 1, born), vh, o), x = (vw - w) / 2, y = (vh - h) / 2, r = lerp(30, 0, o), Y = M.y;
+    const o = inOut(seg(i, .46, .92)), born = out(seg(i, 0, .16)), w = lerp((S0 * 3 + G0 * 2 + P0 * 2) * lerp(.5, 1, born), vw, o), h = lerp((S0 + P0 * 2) * lerp(.5, 1, born), M.tall, o), x = (vw - w) / 2, y = (M.tall - h) / 2, r = lerp(30, 0, o), Y = M.y;
     $('sky').style.clipPath = $('far').style.clipPath = `inset(${y}px ${x}px round ${r}px)`; page.style.clipPath = `inset(${y + Y}px ${x}px ${Math.max(0, page.offsetHeight - Y - y - h)}px round ${r}px)`; page.style.opacity = seg(i, .6, .78); if (i > .74) root.classList.add('ready');
   } else if ($('desk').style.display !== 'none') { page.style.opacity = page.style.clipPath = $('sky').style.clipPath = $('far').style.clipPath = ''; $('desk').style.display = 'none'; }
 
@@ -41,10 +44,10 @@ M.tick(() => {
     let at = mix(box(slots[j]), t0, leave); at = mix(at, land, fly); at = mix(at, t0, dock);
     /* at the end they all come back out of the header; at the very start they hop in and find their lines */
     at = mix(at, box(ends[j]), inOut(seg(T.near, -.62 + j * .09, -.1 + j * .05)));
-    if (i < 1) { const hop = seg(i, .1 + j * .08, .3 + j * .08), k = inOut(seg(i, .5 + j * .04, .88 + j * .04)); at = mix([vw / 2 + (j - 1) * (S0 + G0) - S0 / 2, vh / 2 - S0 / 2 + (1 - out(hop)) * S0 * 1.6 - Math.sin(hop * Math.PI) * 26, S0], at, k); }
+    if (i < 1) { const hop = seg(i, .1 + j * .08, .3 + j * .08), k = inOut(seg(i, .5 + j * .04, .88 + j * .04)); at = mix([vw / 2 + (j - 1) * (S0 + G0) - S0 / 2, M.tall / 2 - S0 / 2 + (1 - out(hop)) * S0 * 1.6 - Math.sin(hop * Math.PI) * 26, S0], at, k); }
     tray[j].classList.toggle('out', fly > .5 && dock < .5);
     const arc = Math.sin(fly * Math.PI) * (dock ? 0 : 1);
-    icons[j].style.transform = `translate(${at[0] + arc * vw * .04}px,${at[1]}px) scale(${at[2] / 128}) rotate(${arc * -9}deg)`; icons[j].style.opacity = i < 1 ? seg(i, .1 + j * .08, .16 + j * .08) : 1;
+    icons[j].style.transform = `translate(${at[0] + arc * vw * .04}px,${at[1]}px) scale(${at[2] / 128}) rotate(${arc * -9}deg)`; const sat = i < 1 ? -1 : leave <= 0 ? 0 : fly >= 1 && dock <= 0 ? 1 : -1; seats[j].forEach((c, k) => { c.style.visibility = k === sat ? 'inherit' : 'hidden'; }); icons[j].style.opacity = sat >= 0 ? 0 : i < 1 ? seg(i, .1 + j * .08, .16 + j * .08) : 1;
     if (n < -1.1 || n > L + 1.1) return;
     const open = inOut(seg(n, -.54, -.12)), c = s.card.getBoundingClientRect(), pad = 0, l = land[0] - c.left, tp = land[1] - c.top, q = 1 - open;
     s.card.style.clipPath = open >= 1 ? '' : `inset(${(tp - pad) * q}px ${(c.width - l - land[2]) * q}px ${(c.height - tp - land[2]) * q}px ${l * q}px round ${lerp(land[2] * .22, small ? 24 : 32, open)}px)`; s.card.style.visibility = fly < .98 && open <= .01 ? 'hidden' : '';

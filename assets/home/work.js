@@ -15,8 +15,9 @@ const seed = {x: 0, y: 0, size: 100, tilt: 0, turn: 0, swell: 0, deep: 1500}; /*
 let B = 400, b = 100, walls = [], held = null, thrown = false, clock = 0, side = -1, sway = 0, nod = 0, stood = false;
 M.onSize(() => { const {vw, vh, small} = M, was = b; seed.deep = parseFloat(getComputedStyle($('yard')).perspective) || 1500; B = Math.round(Math.min(vw * (small ? .86 : .9), 540, (vh - 90) * .68)); b = small ? Math.min(vw * .235, 96) : Math.min(120, vh * .145); $('yard').style.setProperty('--w', B + 'px');
   for (const n of blocks) { const band = n.el.querySelector('.art').offsetHeight, w = n.word.offsetWidth, s = Math.min(band * .68, B * .21) / parseFloat(getComputedStyle(n.word).fontSize); n.top = {s, x: B * .066 + w * s / 2 - B / 2, y: band * .48 - B / 2}; }
-  Composite.remove(world, walls); const o = {isStatic: true, friction: .8}; walls = [Bodies.rectangle(vw / 2, vh + 100, vw * 3, 200, o), Bodies.rectangle(-100, -vh, 200, vh * 6, o), Bodies.rectangle(vw + 100, -vh, 200, vh * 6, o)]; Composite.add(world, walls);
-  for (const n of blocks) if (n.body) { Body.scale(n.body, b / was, b / was); Body.setPosition(n.body, {x: clamp(n.body.position.x, b, vw - b), y: Math.min(n.body.position.y, vh - b)}); } });
+  Composite.remove(world, walls); const o = {isStatic: true, friction: .8}; walls = [Bodies.rectangle(vw / 2, M.tall + 100, vw * 3, 200, o), Bodies.rectangle(-100, -vh, 200, vh * 6, o), Bodies.rectangle(vw + 100, -vh, 200, vh * 6, o)]; Composite.add(world, walls);
+  for (const n of blocks) if (n.body) { Body.scale(n.body, b / was, b / was); Body.setPosition(n.body, {x: clamp(n.body.position.x, b, vw - b), y: Math.min(n.body.position.y, M.tall - b)}); } });
+M.onTall(() => { if (walls[0]) Body.setPosition(walls[0], {x: M.vw / 2, y: M.tall + 100}); for (const n of blocks) if (n.body && n.body.position.y > M.tall - b / 2) Body.setPosition(n.body, {x: n.body.position.x, y: M.tall - b / 2}); });
 const loosen = (n, x, y, a = 0, v = {x: 0, y: 0}) => { if (n.body) return; n.body = Bodies.rectangle(x, y, b, b, {angle: a, restitution: .22, friction: .7, frictionStatic: 1.2, density: .002, slop: .02}); Body.setVelocity(n.body, v); Composite.add(world, n.body); n.mode = 'loose'; };
 const lift = (n) => { if (n.body) { n.x = n.body.position.x; n.y = n.body.position.y; n.a = n.body.angle % (Math.PI * 2); if (n.a > Math.PI) n.a -= Math.PI * 2; if (n.a < -Math.PI) n.a += Math.PI * 2; Composite.remove(world, n.body); n.body = null; if (held?.n === n) letGo(); } };
 const pour = (to) => blocks.forEach((n, i) => { lift(n); const {vw, vh, small} = M; n.k = b / B; n.read = 0; loosen(n, small ? vw * (.3 + (i % 3) * .2) : vw * (to + (i % 2) * .085 + rnd(i + 4) * .05), M.calm ? vh - b * (.5 + (i / 2 | 0)) : -b * (1 + i * 1.7), M.calm ? 0 : (rnd(i + 8) - .5) * .7); });
@@ -27,16 +28,20 @@ const letGo = () => { held?.n.el.classList.remove('held'); held = null; };
 blocks.forEach((n) => { n.el.addEventListener('pointerdown', (e) => { if (!n.body || e.button) return; if (e.pointerType !== 'mouse') return; e.preventDefault(); held = {n, dx: n.body.position.x - e.clientX, dy: n.body.position.y - e.clientY, x: e.clientX, y: e.clientY, far: 0}; n.el.classList.add('held'); });
   n.el.addEventListener('click', (e) => { if (n.body && (e.pointerType !== 'mouse' || !thrown)) { Body.setVelocity(n.body, {x: (rnd(M.t) - .5) * 7, y: -11}); Body.setAngularVelocity(n.body, (rnd(M.t + 1) - .5) * .3); } }); });
 addEventListener('pointermove', (e) => { if (held) { held.far += Math.hypot(e.clientX - held.x, e.clientY - held.y); held.x = e.clientX; held.y = e.clientY; } });
-addEventListener('pointerup', () => { if (!held) return; thrown = held.far > 8; const v = held.n.body.velocity; if (thrown && Math.hypot(v.x, v.y) > 17) M.co.play('threw'); letGo(); }); addEventListener('blur', letGo);
+addEventListener('pointerup', () => { if (!held) return; thrown = held.far > 8; letGo(); }); addEventListener('blur', letGo);
 function physics() { clock = Math.min(clock + M.dt, 50); while (clock >= 16.6) { clock -= 16.6; if (held) { const o = held.n.body, tx = held.x + held.dx, ty = held.y + held.dy; let vx = (tx - o.position.x) * .32, vy = (ty - o.position.y) * .32; const s = Math.hypot(vx, vy), m = Math.min(1, 38 / (s || 1)); Body.setVelocity(o, {x: vx * m, y: vy * m}); Body.setAngularVelocity(o, o.angularVelocity * .9 - Math.sin(o.angle * 2) * .02); } Engine.update(engine, 16.6); } }
 
 const at = (i) => I.p * 6 - i; /* 0 to 1 while principle i is being read */
+/* Safari and phones keep scrolling on their own while a script tries to hold the page still, and the two fight over it.
+   There, the same resting places are ordinary scroll snap points instead. */
+const native = M.touch || /Apple/.test(navigator.vendor), rests = [...[0, 1, 2, 3, 4, 5].map((i) => [I, (i + .5) / 6]), [S, .27], [S, .47], [S, .72], [S, .92]];
 /* Every block, and every part of Stark, catches the scroll once, so a hard flick can't run past several of them. What's left of a flick is
    ignored; a new one (or a finger that keeps pushing) moves on to the next block. */
-{
+if (native) { root.classList.add('snap'); rests.forEach(([pin, q]) => { const m = document.createElement('i'); m.className = 'rest'; m.style.setProperty('--q', q); pin.el.append(m); }); }
+else {
   let was = scrollY, stop = null, since = 0, free = false, touched = false, lastWheel = 0, rate = 0, first = 0, low = 0, way = 0;
   const catchAt = (i, now) => { stop = i; since = now; touched = false; first = low = rate; };
-  const rests = [...[0, 1, 2, 3, 4, 5].map((i) => [I, (i + .5) / 6]), [S, .27], [S, .47], [S, .72], [S, .92]], line = (i) => { const [pin, q] = rests[i]; return Math.round(pin.top + q * pin.len); };
+  const line = (i) => { const [pin, q] = rests[i]; return Math.round(pin.top + q * pin.len); };
   addEventListener('wheel', (e) => { if (e.ctrlKey) return; const now = performance.now(), gap = now - lastWheel, d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? M.vh : 1), dir = Math.sign(d); if (!d) return;
     const fresh = gap > 140 || dir !== way; lastWheel = now; way = dir; rate = fresh ? Math.abs(d) / 16 : lerp(rate, Math.abs(d) / clamp(gap, 8, 60), .35);
     if (stop === null) return; low = Math.min(low, rate); const held = now - since;
@@ -85,17 +90,17 @@ function stack() {
 }
 
 /* ---- Project Stark: one hologram in the same painted sky, at night ---- */
-const sky = all('#sky img'), night = sky[1], air = $('air'), g = air.getContext('2d'), heard = $('heard'), told = heard.querySelector('span'), visor = $('visor'), monitor = $('monitor'), grab = visor.querySelector('.grab'), dot = {x: null, y: 0, tap: -9}; let dpr = 1; M.onSize(() => { dpr = Math.min(2, devicePixelRatio || 1); air.width = M.vw * dpr; air.height = M.vh * dpr; });
+const sky = all('#sky img'), night = sky[1], air = $('air'), g = air.getContext('2d'), heard = $('heard'), told = heard.querySelector('span'), visor = $('visor'), monitor = $('monitor'), grab = visor.querySelector('.grab'), dot = {x: null, y: 0, tap: -9}; let dpr = 1, deep = 1, grabW = 92; M.onSize(() => { dpr = Math.min(2, devicePixelRatio || 1); deep = air.offsetHeight || M.vh; grabW = grab.offsetWidth; air.width = M.vw * dpr; air.height = deep * dpr; });
 let yaw = 0, unit = 50, cx = 0, cy = 0; const eight = [0, 1, 2, 3, 4, 5, 6, 7], F = [[0, 1, 3, 2], [4, 5, 7, 6], [0, 1, 5, 4], [2, 3, 7, 6], [0, 2, 6, 4], [1, 3, 7, 5]], shade = [.8, .8, .62, 1.14, .92, .92];
 const centre = () => { const {vw, vh, small} = M; unit = small ? Math.min(vw * .115, vh * .056) : Math.min(vh * .09, vw * .052); return [vw * (small ? .5 : .755), vh * (small ? .3 : .47)]; };
 const project = ([x, y, z], u = unit) => { const c = Math.cos(yaw), s = Math.sin(yaw), X = x * c + z * s, Z = -x * s + z * c, Y = y * .94 + Z * .34, D = Z * .94 - y * .34, d = 1 / (1 + D * .045); return [cx + X * u * d, cy - Y * u * d, D]; };
 function cube(list, [x, y, z], size, hue, solid, alpha, spin = 0, u) { if (alpha < .01 || size < .02) return; const h = size / 2, c = Math.cos(spin), s = Math.sin(spin), v = eight.map((i) => { const a = i & 1 ? h : -h, b = i & 2 ? h : -h, d = i & 4 ? h : -h, a2 = a * c - b * s; return project([x + a2 * c + d * s, y + a * s + b * c, z - a2 * s + d * c], u); }); F.forEach((f, k) => list.push({z: f.reduce((n, j) => n + v[j][2], 0) / 4, p: f.map((j) => v[j]), hue, l: shade[k], solid, alpha})); }
 const paint = (list) => { list.sort((a, b) => b.z - a.z); for (const f of list) { g.beginPath(); f.p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.globalAlpha = f.alpha; g.fillStyle = `hsl(${f.hue} 90% ${60 * f.l}% / ${lerp(.1, .96, f.solid)})`; g.fill(); g.lineWidth = 1.5; g.strokeStyle = `hsl(${f.hue} 100% 84% / ${lerp(.9, .7, f.solid)})`; g.stroke(); } g.globalAlpha = 1; };
 const write = (text, x, y, size, color, a = 1) => { g.globalAlpha = a; g.font = `700 ${size}px "JetBrains Mono", monospace`; g.textAlign = 'center'; g.fillStyle = color; g.fillText(text, x, y); g.globalAlpha = 1; };
-function floor(a) { const {vw, vh} = M, y0 = vh * .7, go = M.calm ? 0 : (M.t * .12 + M.sy / vh * .8) % 1; g.lineWidth = 1.2; g.strokeStyle = 'rgb(130,170,255)';
+function floor(a) { const {vw, vh: tall} = M, vh = Math.max(tall, deep), y0 = tall * .7, go = M.calm ? 0 : (M.t * .12 + M.sy / tall * .8) % 1; g.lineWidth = 1.2; g.strokeStyle = 'rgb(130,170,255)';
   for (let i = -16; i <= 16; i++) { g.globalAlpha = a * .2; g.beginPath(); g.moveTo(vw / 2 + i * vw * .035, y0); g.lineTo(vw / 2 + i * vw * .34, vh); g.stroke(); }
   for (let i = 0; i < 11; i++) { const d = (i + go) / 11, y = y0 + (vh - y0) * d ** 2.6; g.globalAlpha = a * .3 * d ** .6; g.beginPath(); g.moveTo(0, y); g.lineTo(vw, y); g.stroke(); }
-  g.globalAlpha = a * .45; g.strokeStyle = '#ff8abd'; g.lineWidth = 2; g.shadowColor = '#ff4f9a'; g.shadowBlur = 12; g.beginPath(); g.moveTo(0, y0); g.lineTo(vw, y0); g.stroke(); g.shadowBlur = 0; g.globalAlpha = 1; }
+  g.globalAlpha = a * .45; g.beginPath(); g.moveTo(0, y0); g.lineTo(vw, y0); for (const [w, c] of [[14, 'rgba(255,79,154,.12)'], [7, 'rgba(255,79,154,.25)'], [2, '#ff8abd']]) { g.lineWidth = w; g.strokeStyle = c; g.stroke(); } g.globalAlpha = 1; }
 
 const arrow = '<svg viewBox="0 0 30 32"><path d="M5.2 3.6 25 14.400c1.900 1 1.600 3.800-.5 4.400l-7.600 2.100c-.6.2-1.100.6-1.400 1.100l-3.700 6.700c-1 1.900-3.900 1.500-4.300-.6L2.200 6.300C1.800 4.300 3.500 2.700 5.200 3.600Z"/></svg>';
 const crew = [['claude', '#c3adff', 1], ['also claude', '#ffe14d', 0], ['claude again', '#aff47c', 1], ['claude, first day', '#ffb27a', 0], ['AI, grading AI', '#7fd6ff', 0]].map(([name, c, flip]) => { const m = document.createElement('div'); m.className = 'mate' + (flip ? ' flip' : ''); m.style.setProperty('--m', c); m.innerHTML = arrow + '<em></em>'; m.lastChild.textContent = name; $('crew').append(m); return {el: m, x: null, y: 0}; });
@@ -126,7 +131,7 @@ function handover(fine) {
   g.globalAlpha = 1;
 }
 function stark(p) {
-  const {vw, vh, small, calm, t} = M; [cx, cy] = centre(); const dawn = seg(E.p, 0, .2), live = S.near > .4 && dawn < 1; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, vw, vh); $('crew').style.visibility = live ? '' : 'hidden'; if (!live) { heard.style.opacity = visor.style.opacity = monitor.style.opacity = 0; return; }
+  const {vw, vh, small, calm, t} = M; [cx, cy] = centre(); const dawn = seg(E.p, 0, .2), live = S.near > .4 && dawn < 1; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, vw, deep); $('crew').style.visibility = live ? '' : 'hidden'; if (!live) { heard.style.opacity = visor.style.opacity = monitor.style.opacity = 0; return; }
   floor(smooth(seg(S.near, .4, 1)) * (1 - dawn)); if (!calm) cy += Math.sin(t * .9) * 5;
   /* on the monitor the block is drawn smaller, so a piece that gets moved still fits on the screen */
   const full = unit; unit *= lerp(1, .78, kitAt * seg(p, .37, .395) * (1 - seg(p, .555, .575)));
@@ -147,15 +152,15 @@ function stark(p) {
   const wear = seg(p, .37, .395) * (1 - seg(p, .555, .575)); kitAt = lerp(kitAt, kit, e); const vr = wear * (1 - kitAt);
   if (wear > 0) { const mineNow = own && over, to = mineNow ? [M.mouse.x, M.mouse.y] : project(block[aim].at.map((v) => v * (1 + block[aim].push))), f = calm ? 1 : 1 - Math.exp(-M.dt / (mineNow ? 45 : 190)); if (dot.x === null) [dot.x, dot.y] = to; dot.x = lerp(dot.x, to[0], f); dot.y = lerp(dot.y, to[1], f); const {x, y} = dot, press = Math.max(0, 1 - (t - dot.tap) / .45);
     if (vr > .01) { g.globalAlpha = vr;
-      const R = unit * (.5 + press * .22), s = g.createRadialGradient(x, y, 0, x, y, R); s.addColorStop(0, `rgba(255,255,255,${.55 + press * .3})`); s.addColorStop(.35, 'rgba(255,255,255,.2)'); s.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = s; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.fillStyle = '#fff'; g.shadowColor = 'rgba(10,12,50,.45)'; g.shadowBlur = 6; g.beginPath(); g.arc(x, y, unit * (.105 - press * .03), 0, 7); g.fill(); g.shadowBlur = 0; g.globalAlpha = 1; }
+      const R = unit * (.5 + press * .22), s = g.createRadialGradient(x, y, 0, x, y, R); s.addColorStop(0, `rgba(255,255,255,${.55 + press * .3})`); s.addColorStop(.35, 'rgba(255,255,255,.2)'); s.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = s; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, unit * (.105 - press * .03), 0, 7); g.fill(); g.globalAlpha = 1; }
     if (wear * kitAt > .01 && !mineNow) { g.save(); g.globalAlpha = wear * kitAt; g.translate(x, y); g.scale(1 - press * .15, 1 - press * .15); g.beginPath(); [[0, 0], [0, 23], [5.6, 18], [9.6, 26.5], [13.4, 24.7], [9.5, 16.5], [17, 16]].forEach(([a, b]) => g.lineTo(a, b)); g.closePath(); g.fillStyle = '#fff'; g.strokeStyle = '#101012'; g.lineWidth = 1.6; g.lineJoin = 'round'; g.fill(); g.stroke(); g.restore(); }
   } else { dot.x = null; }
   if (test > 0 && away < 1) { const a = test * (1 - away), r = unit * 3.05, dial = (v) => -Math.PI / 2 + Math.PI * 2 * v / 100; g.globalAlpha = a; g.lineCap = 'round'; g.lineWidth = 9; g.strokeStyle = 'rgba(190,215,255,.28)'; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke(); g.strokeStyle = `hsl(${lerp(205, 334, sure)} 100% 72%)`; g.beginPath(); g.arc(cx, cy, r, dial(0), dial(mark)); g.stroke(); const w = dial(+bar.value); g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.moveTo(cx + Math.cos(w) * (r - 15), cy + Math.sin(w) * (r - 15)); g.lineTo(cx + Math.cos(w) * (r + 15), cy + Math.sin(w) * (r + 15)); g.stroke(); g.globalAlpha = 1; g.lineCap = 'butt'; }
   const words = scoring ? tries[n][2] + (pass ? ', so it goes in' : n < 2 ? ', so it tries again' : ', so it waits for me') : '“' + ask[0].slice(0, Math.max(0, Math.floor((t - since) * 26))) + '”'; heard.classList.toggle('score', scoring); if (told.textContent !== words) told.textContent = words; const hw = heard.offsetWidth; const card = small && document.querySelector('#stark .say.on'); heard.style.opacity = on || scoring ? 1 : 0; heard.style.transform = `translate(${clamp(cx - hw / 2, 10, vw - hw - 10)}px,${Math.min(cy + full * (scoring ? 3.55 : 3.7), card ? card.offsetTop - heard.offsetHeight - 8 : vh)}px)`;
-  heard.classList.toggle('vr', on && kit === 0); visor.style.opacity = vr; visor.style.transform = `scale(${lerp(1.25, 1, out(wear))})`; grab.style.transform = `translate(${cx - grab.offsetWidth / 2}px,${cy + full * 2.75}px)`;
+  heard.classList.toggle('vr', on && kit === 0); visor.style.opacity = vr; visor.style.visibility = vr > .001 ? '' : 'hidden'; visor.style.transform = `scale(${lerp(1.25, 1, out(wear))})`; grab.style.transform = `translate(${cx - grabW / 2}px,${cy + full * 2.75}px)`;
   { const w = Math.min(full * 6.7, vw * .84), h = full * 4.9; monitor.style.width = w + 'px'; monitor.style.height = h + 'px'; monitor.style.opacity = wear * kitAt; monitor.style.transform = `translate(${cx - w / 2}px,${cy - h / 2}px) scale(${lerp(1.3, 1, out(wear)) * lerp(.85, 1, kitAt)})`; }
   crew.forEach((c, j) => { let to, a; if (j === 4) { to = [cx + unit * 1.5, cy - unit * 2.5]; a = test * (1 - away); } else { const w = j * Math.PI / 2 + t * (calm ? 0 : .25), u = unit * .74; to = project([Math.cos(w) * 3.3, .4 + j * .55, Math.sin(w) * 3.3], u); a = seg(p, .84 + j * .012, .855 + j * .012) * (1 - dawn); }
-    const w = c.el.lastChild.offsetWidth; if (c.x === null || a < .02) { c.x = to[0]; c.y = to[1]; } const f = 1 - Math.exp(-M.dt / 90); c.x = lerp(c.x, to[0], f); c.y = lerp(c.y, to[1], f); c.el.classList.toggle('flip', c.x + w + 36 > vw); c.el.style.opacity = a; c.el.style.transform = `translate(${c.x}px,${c.y}px)`; });
+    const w = c.w ||= c.el.lastChild.offsetWidth; if (c.x === null || a < .02) { c.x = to[0]; c.y = to[1]; } const f = 1 - Math.exp(-M.dt / 90); c.x = lerp(c.x, to[0], f); c.y = lerp(c.y, to[1], f); c.el.classList.toggle('flip', c.x + w + 36 > vw); c.el.style.opacity = a; c.el.style.transform = `translate(${c.x}px,${c.y}px)`; });
 }
 
 const cards = {arrive: all('#arrive .say'), stark: all('#stark .say'), end: all('#end .say')}, was = {};
@@ -163,12 +168,12 @@ const turnTo = (name, i) => { if (was[name] === i) return; was[name] = i; cards[
 const T = [.17, .36, .575, .81, .985];
 M.tick(() => {
   const {vh} = M, s = S.near > 0 ? S.p : 0, all2 = clamp(M.sy / Math.max(1, M.docH - vh)), dusk = smooth(seg(S.near, .2, .8)) * (1 - smooth(seg(E.p, .02, .26)));
-  sky.forEach((n) => { n.style.transform = `translateY(${-all2 * 2.35 * vh}px)`; }); night.style.opacity = root.dataset.theme === 'dark' ? 1 : dusk; $('void').style.opacity = dusk;
+  sky.forEach((n) => { n.style.transform = `translateY(${-all2 * 2.35 * vh}px)`; }); const dark = root.dataset.theme === 'dark' ? 1 : dusk; night.style.opacity = dark; night.style.visibility = dark > .001 ? '' : 'hidden'; $('void').style.opacity = dusk;
   turnTo('arrive', M.y < vh * .42 ? 0 : 1); stack(); stark(s); let k = -1; T.forEach((t, i) => { if (s >= t) k = i; }); turnTo('stark', k); turnTo('end', E.p > .2 ? 0 : -1);
 });
 
 /* The pointer from the front page comes along, and has opinions about the stacking. */
-const settled = (i) => () => side === i && at(i) > .42 && at(i) < .9, step = (a, b) => () => S.near > 0 && S.p > a && S.p < b, rect = (el, fx, fy) => () => { const r = (typeof el === 'string' ? document.querySelector(el) : el).getBoundingClientRect(); return [r.left + r.width * fx, r.top + r.height * fy]; };
+const step = (a, b) => () => S.near > 0 && S.p > a && S.p < b, rect = (el, fx, fy) => () => { const r = (typeof el === 'string' ? document.querySelector(el) : el).getBoundingClientRect(); return [r.left + r.width * fx, r.top + r.height * fy]; };
 const berth = () => { const {vw, vh, small} = M; if (M.y < vh * .42) return small ? [vw * .8, vh * .22] : [vw * .56, vh * .3]; if (E.p > .1) return [vw * .84, vh * (small ? .2 : .36)]; if (S.near > .5) return small ? [vw * .86, vh * .13] : [vw * .92, vh * .17]; if (S.near > -.5) return [vw / 2 + Math.min(vw * .36, 220), vh * .3]; return small ? [vw - 46, 90 + B + 16] : [desk() + B / 2 + 24, 90 + B * .3]; };
 M.introMs = 500; M.introHold = 300;
 M.companion({
@@ -180,10 +185,7 @@ M.companion({
   },
   beats: [
     {id: 'hi', once: true, thru: true, rest: 900, when: () => M.y < M.vh * .12, async run(c) { await c.wait(500); await c.go(rect('#roughly', .8, .72), 1000, .2); await c.say('Isn’t this our next app we’re building?', 2600); await c.go(berth, 700, .2); }},
-    {id: 'throw', when: () => M.y < M.vh * .12, async run(c) { await c.go(() => { const n = blocks.reduce((a, b) => b.y < a.y ? b : a); return [n.x, n.y - b * .3]; }, 800, .2); c.tap(); const n = blocks.reduce((a, b) => b.y < a.y ? b : a); if (n.body) { Body.setVelocity(n.body, {x: M.small ? 3 : -6, y: -8}); Body.setAngularVelocity(n.body, -.12); } await c.say('oops.'); }},
-    {id: 'threw', still: true, rest: 9000, when: () => false, async run(c) { await c.say('hey, I’d just stacked that.'); }},
-    ...[[2, 'shh, the server’s asleep.'], [3, 'still nothing. let me check next month.'], [4, 'what? it says free.'], [5, '“just me.” right.']].map(([i, l]) => ({id: 'o' + i, when: settled(i), async run(c) { await c.go(berth, 500, .1); await c.say(l); }})),
-    {id: 'help', when: () => S.near > .12 && S.near < .7, async run(c) { await c.say('you were two short.'); }},
+    {id: 'throw', when: () => M.y < M.vh * .12, async run(c) { await c.go(() => { const n = blocks.reduce((a, b) => b.y < a.y ? b : a); return [n.x, n.y - b * .3]; }, 800, .2); c.tap(); const n = blocks.reduce((a, b) => b.y < a.y ? b : a); if (n.body) { Body.setVelocity(n.body, {x: M.small ? 3 : -6, y: -8}); Body.setAngularVelocity(n.body, -.12); } }},
     {id: 'mine', when: step(.2, .35), async run(c) { await c.say('oh, this part’s about me.'); }},
     /* shows that the cubes can be played with: hovers over one, pokes it, then invites */
     {id: 'nudge', still: true, when: () => step(.4, .55)() && !played, async run(c) { const front = () => block.filter((b) => project(b.at)[2] < -.35).sort((a, b) => project(a.at)[0] - project(b.at)[0]).at(-1), on = (b, dx, dy) => () => { const [x, y] = project(b.at.map((v) => v * (1 + b.push))); return [x + dx, y + dy]; };

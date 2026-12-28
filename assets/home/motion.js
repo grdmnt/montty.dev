@@ -12,8 +12,8 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const M = window.M = {
     clamp, lerp, seg, smooth, inOut, out, store,
-    vw: innerWidth, vh: innerHeight, y: scrollY, sy: scrollY, vel: 0, t: 0, docH: 1,
-    calm: reduced.matches,
+    vw: innerWidth, vh: innerHeight, tall: innerHeight, y: scrollY, sy: scrollY, vel: 0, t: 0, docH: 1,
+    calm: reduced.matches, touch: matchMedia('(pointer: coarse)').matches,
     intro: 0, small: innerWidth < 820, lastScroll: 0, mouse: { x: 0, y: 0, on: false }
   };
   const ticks = [], pins = [], sizers = [];
@@ -23,12 +23,17 @@
   /* A pinned scene: a tall section whose inner part is sticky. p runs 0 to 1 while it is pinned. */
   M.pin = (el) => { const s = { el, p: 0, top: 0, len: 1, near: 9 }; pins.push(s); return s; };
   M.topOf = (el) => el.getBoundingClientRect().top + scrollY;
+  /* On a phone the address bar slides away mid-scroll and the window grows. Everything tied to the scroll is measured
+     against the smallest height (the one pinned scenes use), so it can't jump. M.tall is the height right now. */
+  const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none';
+  const talls = []; M.onTall = (f) => talls.push(f);
   function measure() {
-    M.vw = root.clientWidth; M.vh = innerHeight; M.small = M.vw < 820; M.docH = root.scrollHeight;
+    if (!probe.isConnected) document.body.append(probe);
+    M.vw = root.clientWidth; M.tall = innerHeight; M.vh = probe.offsetHeight || innerHeight; M.small = M.vw < 820; M.docH = root.scrollHeight;
     for (const s of pins) { s.top = M.topOf(s.el); s.len = Math.max(1, s.el.offsetHeight - M.vh); }
     for (const f of sizers) f();
   }
-  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(measure, 90); });
+  let rz; addEventListener('resize', () => { if (M.touch && root.clientWidth === M.vw) { M.tall = innerHeight; for (const f of talls) f(); return; } clearTimeout(rz); rz = setTimeout(measure, 90); });
   addEventListener('load', measure); document.fonts?.ready.then(measure);
 
   /* Reveals: labels wipe in from the left, cards rise. Only for things that start below the fold. */

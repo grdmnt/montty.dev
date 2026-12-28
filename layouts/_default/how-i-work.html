@@ -4,7 +4,7 @@
 {{ partial "home-head.html" (dict "page" . "css" (slice "home/main.css" "home/motion.css" "home/work.css")) }}
 </head>
 <body>
-<div id="world" aria-hidden="true"><div id="sky"><img src="/home/day.webp" alt=""><img class="n" src="/home/night.webp" alt=""></div><div id="void"></div><canvas id="air"></canvas><div id="visor"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><defs><filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.2"/></filter><mask id="eyes"><rect x="-20" y="-20" width="140" height="140" fill="#fff"/><path filter="url(#soft)" d="M22 5H78C93 5 98 22 98 48S93 95 79 95H66C58 95 57 86 50 86S42 95 34 95H21C7 95 2 74 2 48S7 5 22 5Z" fill="#000"/></mask></defs><rect x="-20" y="-20" width="140" height="140" fill="#05051a" mask="url(#eyes)"/></svg><i class="grab"></i></div><div id="monitor"></div>
+<div id="world" aria-hidden="true"><div id="sky"><img src="/home/day.webp" alt=""><img class="n" src="/home/night.webp" alt=""></div><div id="void"></div><canvas id="air"></canvas><div id="visor"><img src="/home/visor.webp" alt=""><i class="grab"></i></div><div id="monitor"></div>
 <div id="crew"></div><div id="heard"><i></i><i></i><i></i><i></i><i></i><span></span></div></div>
 <header class="bar"><a class="site-name" href="/" data-home>montty.dev</a><a class="back" href="/" data-home>back to the apps</a></header>
 
