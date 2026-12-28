@@ -16,6 +16,11 @@ description = "Hi, I'm Monty, a tech lead in Sydney. I make small apps in my spa
 shareTitle = "Monty builds fun apps"
 shareAlt = "Monty builds fun apps for the bill at dinner, the week's meals, the years ahead."
 
+# Visit counts. The key can only send events, never read them, so it's fine in public.
+[params.posthog]
+key = "phc_kwGTBzXjkdppjXRChsSBYWWPUFjuMiEpyERJdkeFWYSb"
+api = "https://eu.i.posthog.com"
+
 [[menus.main]]
 name = "apps"
 url = "/#dinnit"

@@ -1,0 +1,3 @@
+{{- with site.Params.posthog.key }}{{ with resources.Get "home/count.js" }}{{ $js := . | minify | fingerprint -}}
+<script async src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" data-key="{{ site.Params.posthog.key }}" data-api="{{ site.Params.posthog.api }}"></script>
+{{ end }}{{ end -}}

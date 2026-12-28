@@ -19,7 +19,7 @@ const T = M.pin($('about')), sky = [...document.querySelectorAll('#sky img')], f
 const perch = (host, anchor, j) => { const el = icons[j].cloneNode(); el.className = 'perch'; host.append(el); return {el, host, anchor, x: 0, y: 0, w: 1}; };
 const last = $('about').querySelector('.hold'), rest = apps.map((s, j) => { const t = perch(bar, tray[j], j); return [perch(document.querySelector('.hero'), slots[j], j), t, perch(s.pin.el.querySelector('.hold'), s.land, j), t, perch(last, ends[j], j)]; });
 const pose = (x, y, w, turn = 0) => `translate(${x - 64}px,${y - 64}px) rotate(${turn}deg) scale(${w / 128})`, middle = (r) => [r.left + r.width / 2, r.top + r.height / 2, r.width];
-const phase = [-1, -1, -1];
+const phase = [-1, -1, -1]; apps.forEach((s) => M.watch(s.card));
 M.onSize(() => { rest.flat().forEach((p) => { const a = p.anchor.getBoundingClientRect(), h = p.host.getBoundingClientRect(); p.x = a.left - h.left + a.width / 2; p.y = a.top - h.top + (p.host === bar ? 22 : a.width / 2); p.w = a.width; p.el.style.transform = pose(p.x, p.y, p.w); }); apps.forEach((s) => { const c = s.card.getBoundingClientRect(), l = s.land.getBoundingClientRect(); s.fold = [l.top - c.top, c.right - l.right, c.bottom - l.bottom, l.left - c.left, l.width]; }); });
 const fly = (j, to) => {
   const old = phase[j] < 0 ? {el: icons[j]} : rest[j][phase[j]], p = rest[j][to], [x0, y0, w0] = middle(old.el.getBoundingClientRect()), h = p.host.getBoundingClientRect(), x = x0 - h.left, y = y0 - h.top, far = Math.hypot(p.x - x, p.y - y), arc = to === 2 ? 1 : 0; phase[j] = to;

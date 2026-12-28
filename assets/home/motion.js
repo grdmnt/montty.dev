@@ -35,6 +35,10 @@
   }
   let rz; addEventListener('resize', () => { if (M.touch && root.clientWidth === M.vw) { M.tall = innerHeight; for (const f of talls) f(); return; } clearTimeout(rz); rz = setTimeout(measure, 90); });
   addEventListener('load', measure); document.fonts?.ready.then(measure);
+  /* Browsers inside other apps (Instagram's, for one) settle on their height after the page has loaded, and late fonts or
+     pictures can change a section too. Whatever moved, measure again, so nothing is left hanging at its old place. */
+  let mz; const ro = new ResizeObserver(() => { clearTimeout(mz); mz = setTimeout(measure, 60); }); M.watch = (el) => ro.observe(el);
+  addEventListener('load', () => { if (!probe.isConnected) measure(); M.watch(probe); for (const s of pins) M.watch(s.el); });
 
   /* Reveals: labels wipe in from the left, cards rise. Only for things that start below the fold. */
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { (e.target.rv || [e.target]).forEach((n) => n.classList.add('in')); io.unobserve(e.target); } }), { threshold: .15, rootMargin: '0px 0px -7% 0px' });
