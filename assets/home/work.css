@@ -68,3 +68,8 @@ h1,.big{font-size:clamp(25px,5.4vw,76px);line-height:1.3;font-weight:800;letter-
 /* There the stops are about a third of a screen apart, so one light swipe always reaches the next. See "remap" in work.js. */
 .snap #inside{height:310vh;height:310svh;margin-top:-60vh;margin-top:-60svh}.snap #stark{height:272vh;height:272svh;margin-top:-84vh;margin-top:-84svh}.snap #end{margin-top:-106vh;margin-top:-106svh}
 .snap .hold{pointer-events:none}
+
+/* Phones get a sky cut down to the part they show. */
+@media(max-width:500px){#sky img{width:max(100%,504px)}}
+/* A shadow filter on something that never stops moving is redrawn on every frame. */
+@media(pointer:coarse){.co i{filter:none}}

@@ -1,11 +1,10 @@
 {
 let onSky = () => {};
 const {lerp, seg, smooth, inOut, out, clamp} = M, $ = (i) => document.getElementById(i), root = document.documentElement;
-document.querySelector('.theme-toggle').addEventListener('click', () => { const t = root.dataset.theme === 'dark' ? 'light' : 'dark'; root.dataset.theme = t; dress(t === 'dark'); onSky(t); });
-/* Farcast's screens follow the theme. The night ones are fetched early so the switch doesn't blink. */
+document.querySelector('.theme-toggle').addEventListener('click', () => { const t = root.dataset.theme === 'dark' ? 'light' : 'dark'; root.dataset.theme = t; M.late(); dress(t === 'dark'); onSky(t); });
+/* Farcast's screens follow the theme. The night ones are only fetched when someone asks for them, and swapped in once they can be drawn. */
 const nights = [['#far img:nth-child(1)', '/home/farcast-today.webp', '/home/farcast-midnight.webp'], ['.time > img', '/home/farcast-today-sky.webp', '/home/farcast-midnight-today-sky.webp'], ['#later', '/home/farcast-5-years-sky.webp', '/home/farcast-midnight-5-years-sky.webp']];
-const dress = (dark) => nights.forEach(([q, day, night]) => { document.querySelector(q).src = dark ? night : day; });
-addEventListener('load', () => setTimeout(() => [...nights.map((n) => n[2]), '/home/farcast-moon.webp', '/home/farcast-stars.webp'].forEach((f) => { new Image().src = f; }), 1500));
+const dress = (dark) => nights.forEach(([q, day, night]) => { const im = new Image(); im.src = dark ? night : day; im.decode().catch(() => {}).then(() => { if ((root.dataset.theme === 'dark') === dark) document.querySelector(q).src = im.src; }); });
 
 const page = $('page'), bar = document.querySelector('.top'), icons = [...$('icons').children], slots = [...document.querySelectorAll('.slot')], tray = [...document.querySelectorAll('.tray a')];
 const apps = [...document.querySelectorAll('.scene')].map((el) => ({pin: M.pin(el), card: el.querySelector('.app'), land: el.querySelector('.land'), a: el.id === 'dinnit' ? el.querySelector('.float').children : el.querySelectorAll('.float img'), float: el.querySelector('.float')}));
@@ -46,7 +45,7 @@ M.tick(() => {
   /* real screens hang in the sky at three depths; scrolling flies you past them */
   if (M.mouse.on && !M.calm) { px += ((M.mouse.x / vw - .5) - px) * .06; py += ((M.mouse.y / vh - .5) - py) * .06; }
   const go = seg(M.sy, 0, vh * .95), came = out(seg(i, .6, 1));
-  far.forEach((el, j) => { const d = [.45, .7, 1][j], W = small ? vw * [.17, .22, .3][j] : Math.min(vw * [.085, .12, .175][j], vh * [.15, .21, .3][j]), X = small ? [.2, .47, .78][j] : [.75, .61, .87][j], Y = small ? [.5, .6, .53][j] : [.27, .8, .55][j], bob = M.calm ? 0 : Math.sin(M.t * (.6 + j * .13) + j * 2.1), g = go * go;
+  if (go < 1 || far[0].style.visibility !== 'hidden') far.forEach((el, j) => { const d = [.45, .7, 1][j], W = small ? vw * [.17, .22, .3][j] : Math.min(vw * [.085, .12, .175][j], vh * [.15, .21, .3][j]), X = small ? [.2, .47, .78][j] : [.75, .61, .87][j], Y = small ? [.5, .6, .53][j] : [.27, .8, .55][j], bob = M.calm ? 0 : Math.sin(M.t * (.6 + j * .13) + j * 2.1), g = go * go;
     el.style.width = W + 'px'; el.style.visibility = go >= 1 ? 'hidden' : ''; el.style.opacity = 1 - seg(go, .75, 1);
     el.style.transform = `translate(${(X + (X - .45) * g * 1.6 * d) * vw - W / 2 - px * 60 * d}px,${(Y - go * d * .9) * vh - W * 1.08 + bob * 10 * d - py * 40 * d}px) scale(${lerp(.2, 1, came) * (1 + g * d * 1.1)}) rotate(${[-10, 7, 9][j] + bob * 1.5 + (1 - came) * 40 + go * [-14, 10, 16][j]}deg)`; });
 
@@ -162,8 +161,8 @@ for (const ev of ['pointerenter', 'focus']) logo.addEventListener(ev, () => { if
   const more = $('more'), door = document.createElement('div'); door.id = 'door'; document.body.append(door); let frame = null, late = 0, open = false;
   const show = () => { if (open) return; open = true; shut(); co.hush(); const r = more.getBoundingClientRect(), seen = r.bottom > 0 && r.top < M.vh; door.style.setProperty('--x', (seen ? r.left + r.width * .9 : M.vw / 2) + 'px'); door.style.setProperty('--y', (seen ? r.bottom : M.vh / 2) + 'px');
     frame = document.createElement('iframe'); frame.title = 'How I work'; frame.src = '/how-i-work/' + (root.dataset.theme === 'dark' ? '#dark' : ''); door.replaceChildren(frame); door.className = ''; door.getBoundingClientRect(); door.className = 'on'; root.classList.add('away'); clearTimeout(late); late = setTimeout(ready, 2500); };
-  const ready = () => { clearTimeout(late); setTimeout(() => { if (!open) return; door.classList.add('ready'); frame.focus(); page.inert = bar.inert = true; M.co.on = false; }, M.calm ? 0 : 520); };
-  const close = () => { if (!open) return; open = false; page.inert = bar.inert = false; M.co.on = true; root.classList.remove('away'); door.className = 'off'; setTimeout(() => { if (!open) { door.className = ''; door.replaceChildren(); more.classList.add('quiet'); more.focus({preventScroll: true}); } }, M.calm ? 0 : 650); };
+  const ready = () => { clearTimeout(late); setTimeout(() => { if (!open) return; door.classList.add('ready'); frame.focus(); page.inert = bar.inert = true; M.paused = true; M.co.on = false; }, M.calm ? 0 : 520); };
+  const close = () => { if (!open) return; open = false; page.inert = bar.inert = false; M.paused = false; M.co.on = true; root.classList.remove('away'); door.className = 'off'; setTimeout(() => { if (!open) { door.className = ''; door.replaceChildren(); more.classList.add('quiet'); more.focus({preventScroll: true}); } }, M.calm ? 0 : 650); };
   const route = () => location.hash === '#how-i-work' ? show() : close();
   more.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); location.hash = 'how-i-work'; });
   /* Coming back puts the keyboard's place on the link, but only shows the outline once a key is used. */

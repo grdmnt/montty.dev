@@ -1,6 +1,8 @@
 /* Only what the motion needs. Everything else is the site's own main.css. */
 @font-face{font-family:"JetBrains Mono";src:url(mono.woff2) format("woff2");font-weight:100 800;font-display:swap}
-@font-face{font-family:Fraunces;src:url(fraunces.ttf) format("truetype");font-weight:600;font-display:swap}
+@font-face{font-family:Fraunces;src:url(fraunces.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Inter;src:url(inter.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:"Hanken Grotesk";src:url(hanken.woff2) format("woff2");font-weight:400 600;font-display:swap}
 :root{--pen:#6F8BFF;--pt:#ff4f9a;--pt-ink:#101012}html{scroll-behavior:auto;background:#63b4ea}[data-theme=dark]{background:#1a2560}body{overflow-x:clip;background:none}
 #page{position:relative;z-index:3}
 /* fixed and outside the page: Safari lets a sticky bar slip while other things are changing under it */
@@ -123,3 +125,8 @@ html.wait body>:not(#desk){visibility:hidden}
 .last>.hold{overflow:visible;overflow-x:clip}
 .float,.float>*{will-change:transform}
 #sky .n{visibility:hidden;transition:opacity .9s,visibility 0s .9s}[data-theme=dark] #sky .n{visibility:visible;transition:opacity .9s}
+
+/* Phones get a sky cut down to the part they show. */
+@media(max-width:500px){#sky img{width:max(100%,504px)}}
+/* A shadow filter on something that never stops moving is redrawn on every frame. */
+@media(pointer:coarse){.co i{filter:none}}

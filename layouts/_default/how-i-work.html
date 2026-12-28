@@ -4,7 +4,7 @@
 {{ partial "home-head.html" (dict "page" . "css" (slice "home/main.css" "home/motion.css" "home/work.css")) }}
 </head>
 <body>
-<div id="world" aria-hidden="true"><div id="sky"><img src="/home/day.webp" alt=""><img class="n" src="/home/night.webp" alt=""></div><div id="void"></div><canvas id="air"></canvas><div id="visor"><img src="/home/visor.webp" alt=""><i class="grab"></i></div><div id="monitor"></div>
+<div id="world" aria-hidden="true"><div id="sky"><picture><source media="(max-width:500px)" srcset="/home/day-phone.webp"><img src="/home/day.webp" alt="" fetchpriority="high"></picture><picture><source media="(max-width:500px)" data-srcset="/home/night-phone.webp"><img class="n" data-src="/home/night.webp" alt=""></picture></div><div id="void"></div><canvas id="air"></canvas><div id="visor"><img src="/home/visor.webp" alt=""><i class="grab"></i></div><div id="monitor"></div>
 <div id="crew"></div><div id="heard"><i></i><i></i><i></i><i></i><i></i><span></span></div></div>
 <header class="bar"><a class="site-name" href="/" data-home>montty.dev</a><a class="back" href="/" data-home>back to the apps</a></header>
 
@@ -28,7 +28,7 @@
 <section class="pin" id="end"><div class="hold"><div class="wrap says"><div class="say first bye"><h2 class="big"><span class="hl">it's still a prototype,</span><br><span class="hl">teething problems included.</span></h2><p class="paper">At one point I asked Claude to argue against the whole idea, and it told me to stop building most of it. I'm still building it, with Claude's help, which has been a little awkward for both of us.</p><div class="go"><a class="dark" href="/" data-home>back to the apps</a><a href="https://github.com/grdmnt">github</a></div></div></div></div></section>
 </main>
 {{ range slice "home/motion.js" "home/matter.js" "home/work.js" -}}
-{{ $js := resources.Get . | fingerprint -}}
+{{ $js := resources.Get . | minify | fingerprint -}}
 <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
 {{ end -}}
 </body>

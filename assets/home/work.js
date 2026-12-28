@@ -1,7 +1,7 @@
 {
 const {lerp, seg, smooth, inOut, out, clamp} = M, $ = (i) => document.getElementById(i), root = document.documentElement, all = (q, e = document) => [...e.querySelectorAll(q)];
 /* Opened over the front page, it closes by asking for the front page back. On its own, the links just work. */
-const inside = parent !== window; if (location.hash === '#dark') root.dataset.theme = 'dark';
+const inside = parent !== window; if (location.hash === '#dark') { root.dataset.theme = 'dark'; M.late(); }
 all('[data-home]').forEach((a) => a.addEventListener('click', (e) => { if (!inside) return; e.preventDefault(); parent.postMessage('montty:home', '*'); }));
 if (inside) addEventListener('keydown', (e) => { if (e.key === 'Escape') parent.postMessage('montty:home', '*'); });
 
@@ -90,7 +90,7 @@ function stack() {
 }
 
 /* ---- Project Stark: one hologram in the same painted sky, at night ---- */
-const sky = all('#sky img'), night = sky[1], air = $('air'), g = air.getContext('2d'), heard = $('heard'), told = heard.querySelector('span'), visor = $('visor'), monitor = $('monitor'), grab = visor.querySelector('.grab'), dot = {x: null, y: 0, tap: -9}; let dpr = 1, deep = 1, grabW = 92; M.onSize(() => { dpr = Math.min(2, devicePixelRatio || 1); deep = air.offsetHeight || M.vh; grabW = grab.offsetWidth; air.width = M.vw * dpr; air.height = deep * dpr; });
+const sky = all('#sky img'), night = sky[1], air = $('air'), g = air.getContext('2d'), heard = $('heard'), told = heard.querySelector('span'), visor = $('visor'), monitor = $('monitor'), grab = visor.querySelector('.grab'), dot = {x: null, y: 0, tap: -9}; let drawn = false, dpr = 1, deep = 1, grabW = 92; M.onSize(() => { dpr = Math.min(2, devicePixelRatio || 1); deep = air.offsetHeight || M.vh; grabW = grab.offsetWidth; air.width = M.vw * dpr; air.height = deep * dpr; });
 let yaw = 0, unit = 50, cx = 0, cy = 0; const eight = [0, 1, 2, 3, 4, 5, 6, 7], F = [[0, 1, 3, 2], [4, 5, 7, 6], [0, 1, 5, 4], [2, 3, 7, 6], [0, 2, 6, 4], [1, 3, 7, 5]], shade = [.8, .8, .62, 1.14, .92, .92];
 const centre = () => { const {vw, vh, small} = M; unit = small ? Math.min(vw * .115, vh * .056) : Math.min(vh * .09, vw * .052); return [vw * (small ? .5 : .755), vh * (small ? .3 : .47)]; };
 const project = ([x, y, z], u = unit) => { const c = Math.cos(yaw), s = Math.sin(yaw), X = x * c + z * s, Z = -x * s + z * c, Y = y * .94 + Z * .34, D = Z * .94 - y * .34, d = 1 / (1 + D * .045); return [cx + X * u * d, cy - Y * u * d, D]; };
@@ -131,7 +131,7 @@ function handover(fine) {
   g.globalAlpha = 1;
 }
 function stark(p) {
-  const {vw, vh, small, calm, t} = M; [cx, cy] = centre(); const dawn = seg(E.p, 0, .2), live = S.near > .4 && dawn < 1; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, vw, deep); $('crew').style.visibility = live ? '' : 'hidden'; if (!live) { heard.style.opacity = visor.style.opacity = monitor.style.opacity = 0; return; }
+  const {vw, vh, small, calm, t} = M; [cx, cy] = centre(); const dawn = seg(E.p, 0, .2), live = S.near > .4 && dawn < 1; if (live || drawn) { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, vw, deep); } drawn = live; $('crew').style.visibility = live ? '' : 'hidden'; if (!live) { heard.style.opacity = visor.style.opacity = monitor.style.opacity = 0; return; }
   floor(smooth(seg(S.near, .4, 1)) * (1 - dawn)); if (!calm) cy += Math.sin(t * .9) * 5;
   /* on the monitor the block is drawn smaller, so a piece that gets moved still fits on the screen */
   const full = unit; unit *= lerp(1, .78, kitAt * seg(p, .37, .395) * (1 - seg(p, .555, .575)));

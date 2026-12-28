@@ -63,7 +63,7 @@
   let last = performance.now(), ly = scrollY;
   function frame(now) {
     requestAnimationFrame(frame);
-    const dt = Math.min(64, now - last); last = now; if (document.hidden) return;
+    const dt = Math.min(64, now - last); last = now; if (document.hidden || M.paused) return;
     M.t += dt / 1000; M.dt = dt; M.gliding = !!glide;
     if (glide) { const q = clamp((now - glide.t0) / glide.ms); scrollTo(0, lerp(glide.from, glide.to, inOut(q))); if (q >= 1) glide = null; }
     M.y = M.gate ? M.gate(scrollY, now) : scrollY; M.vel = lerp(M.vel, (M.y - ly) / Math.max(1, dt), 1 - Math.exp(-dt / 120)); ly = M.y;
@@ -153,6 +153,10 @@
     });
     M.co = c; return c;
   };
+
+  /* The night sky isn't needed for the first look, so it waits until everything else is in. */
+  M.late = () => { for (const e of document.querySelectorAll('[data-srcset],[data-src]')) for (const k of ['srcset', 'src']) if (e.dataset[k]) { e[k] = e.dataset[k]; delete e.dataset[k]; } };
+  addEventListener('load', () => setTimeout(M.late, 600));
 
   M.start = () => { root.classList.toggle('calm', M.calm); measure(); M.reveals(); requestAnimationFrame(frame); };
 })();

@@ -1,0 +1,7 @@
+# Files with a fingerprint in their name, and fonts, never change.
+/home/*.js
+  Cache-Control: public, max-age=31536000, immutable
+/home/*.css
+  Cache-Control: public, max-age=31536000, immutable
+/home/*.woff2
+  Cache-Control: public, max-age=31536000, immutable
