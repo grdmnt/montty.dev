@@ -36,7 +36,7 @@ try { if (localStorage.getItem('theme') === 'dark') setTheme('dark'); } catch {}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?{{ if .IsHome }}family=Fraunces:opsz,wght@9..144,600&family=Hanken+Grotesk:wght@400;600&{{ end }}family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
 {{ $css := resources.Get "css/main.css" | minify | fingerprint -}}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
-{{ range slice "js/theme.js" "js/vim-navigation.js" -}}
+{{ range slice "js/theme.js" -}}
 {{ $js := resources.Get . | minify | fingerprint -}}
 <script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
 {{ end -}}

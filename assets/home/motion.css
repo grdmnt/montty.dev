@@ -1,0 +1,17 @@
+/* Shared parts of the motion engine. Colours come from each page. */
+.co-layer{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
+.co{position:absolute;left:0;top:0;width:0;height:0;pointer-events:auto;cursor:pointer;transition:opacity .35s;will-change:transform}
+.co.away{opacity:0}.co.away,.co.thru,.co.thru *,.co-say{pointer-events:none}
+.co-say{position:absolute;left:22px;top:44px;width:max-content;max-width:min(260px,72vw);opacity:0;translate:var(--nudge,0) 0;transform:translateY(-5px) scale(.96);transform-origin:0 0;transition:opacity .2s,transform .28s cubic-bezier(.2,.8,.3,1)}
+.co-say.on{opacity:1;transform:none}
+.co.flip .co-say{left:auto;right:-14px;transform-origin:100% 0}
+.co-ring{position:absolute;width:44px;height:44px;margin:-22px;border-radius:50%;border:2px solid var(--pen);animation:ring .65s ease-out forwards}
+@keyframes ring{from{transform:scale(.2);opacity:1}to{transform:scale(1.5);opacity:0}}
+.co-ink{position:absolute;left:0;top:0;z-index:30;pointer-events:none}
+.co-ink path{fill:none;stroke:var(--pen);stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset .7s ease-in-out}
+[data-rv]{transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1),clip-path .85s cubic-bezier(.3,.7,.2,1);transition-delay:calc(var(--i,0)*80ms)}
+[data-rv]:not(.in){opacity:0;transform:translateY(36px)}
+[data-rv=wipe]:not(.in){opacity:1;transform:none;clip-path:inset(-10% 100% -20% 0)}
+[data-rv=wipe].in{clip-path:inset(-10% -4% -20% -2%)}
+.pin>.hold{position:sticky;top:0;height:100vh;height:100svh;overflow:clip}
+.calm *,.calm *::before,.calm *::after{animation:none!important;transition-duration:.001ms!important;transition-delay:0s!important}

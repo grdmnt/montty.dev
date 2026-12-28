@@ -10,11 +10,11 @@ disableXML = true
 minifyOutput = true
 
 [params]
-description = "Monty builds small apps: Dinnit, Eat In and Farcast. Also pixel art."
+description = "Monty builds small apps: Dinnit, Eat In and Farcast."
 
 [[menus.main]]
 name = "apps"
-url = "/#apps"
+url = "/#dinnit"
 weight = 1
 
 [[menus.main]]
