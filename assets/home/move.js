@@ -13,26 +13,25 @@ apps.forEach((s) => { s.pin.el.dataset.at = .3; });
 M.introMs = 2600; M.introHold = 200;
 const T = M.pin($('about')), sky = [...document.querySelectorAll('#sky img')], far = [...$('far').children], ends = [...document.querySelectorAll('.gather i')];
 
-/* Where an icon can rest: its line in the headline, the header, its card, and the end of the page. There is a copy at each place,
-   living in that part of the page, so it scrolls and pins with it. Scrolling only decides where the icon should be; the flight
-   there is one timed animation that the browser runs by itself, so it stays smooth however slowly or unevenly you scroll. */
+/* Every card, and the end of the page, simply has its icon in it. The only icons that travel are the headline's: they move up into
+   the header's tray and stay there. There is a copy at each end of that trip, living in that part of the page, and the trip is one
+   timed animation that the browser runs by itself, so it stays smooth however unevenly you scroll. */
+[...apps.map((s) => s.land), ...ends].forEach((el, j) => { const im = icons[j % 3].cloneNode(); im.className = 'sits'; el.append(im); });
 const perch = (host, anchor, j) => { const el = icons[j].cloneNode(); el.className = 'perch'; host.append(el); return {el, host, anchor, x: 0, y: 0, w: 1}; };
-const last = $('about').querySelector('.hold'), rest = apps.map((s, j) => { const t = perch(bar, tray[j], j); return [perch(document.querySelector('.hero'), slots[j], j), t, perch(s.pin.el.querySelector('.hold'), s.land, j), t, perch(last, ends[j], j)]; });
-const pose = (x, y, w, turn = 0) => `translate(${x - 64}px,${y - 64}px) rotate(${turn}deg) scale(${w / 128})`, middle = (r) => [r.left + r.width / 2, r.top + r.height / 2, r.width];
+const rest = apps.map((s, j) => [perch(document.querySelector('.hero'), slots[j], j), perch(bar, tray[j], j)]);
+const pose = (x, y, w) => `translate(${x - 64}px,${y - 64}px) scale(${w / 128})`, middle = (r) => [r.left + r.width / 2, r.top + r.height / 2, r.width];
 const phase = [-1, -1, -1]; apps.forEach((s) => M.watch(s.card));
 M.onSize(() => { rest.flat().forEach((p) => { const a = p.anchor.getBoundingClientRect(), h = p.host.getBoundingClientRect(); p.x = a.left - h.left + a.width / 2; p.y = a.top - h.top + (p.host === bar ? 22 : a.width / 2); p.w = a.width; p.el.style.transform = pose(p.x, p.y, p.w); }); apps.forEach((s) => { const c = s.card.getBoundingClientRect(), l = s.land.getBoundingClientRect(); s.fold = [l.top - c.top, c.right - l.right, c.bottom - l.bottom, l.left - c.left, l.width]; }); });
 const fly = (j, to) => {
-  const old = phase[j] < 0 ? {el: icons[j]} : rest[j][phase[j]], p = rest[j][to], [x0, y0, w0] = middle(old.el.getBoundingClientRect()), h = p.host.getBoundingClientRect(), x = x0 - h.left, y = y0 - h.top, far = Math.hypot(p.x - x, p.y - y), arc = to === 2 ? 1 : 0; phase[j] = to;
-  if (old !== p) { old.el.style.visibility = 'hidden'; old.go?.cancel(); } p.go?.cancel(); p.el.style.visibility = 'visible'; if (M.calm || far < 3) return;
-  const frames = []; for (let n = 0; n <= 40; n++) { const e = 1 - (1 - smooth(n / 40)) ** 1.7, b = Math.sin(e * Math.PI) * arc; frames.push({transform: pose(lerp(x, p.x, e) + b * M.vw * .05, lerp(y, p.y, e), lerp(w0, p.w, e), b * -9)}); }
-  /* the place it is flying to moves with the page, so in a fast scroll there is no time for the trip: it grows out of its own slot instead */
-  const quick = p.host !== bar && M.vh * ROOM / Math.max(.01, Math.abs(M.vel)) < 260;
-  p.go = quick ? p.el.animate([{transform: pose(p.x, p.y, p.w * .4), opacity: 0}, {transform: pose(p.x, p.y, p.w), opacity: 1}], {duration: 180, easing: 'ease-out'}) : p.el.animate(frames, {duration: clamp(420 + far * .5, 480, 820)}); p.from = quick || p.host === bar ? null : M.y;
+  const old = phase[j] < 0 ? {el: icons[j]} : rest[j][phase[j]], p = rest[j][to], [x0, y0, w0] = middle(old.el.getBoundingClientRect()), h = p.host.getBoundingClientRect(), x = x0 - h.left, y = y0 - h.top, far = Math.hypot(p.x - x, p.y - y); phase[j] = to;
+  old.el.style.visibility = 'hidden'; old.go?.cancel(); p.go?.cancel(); p.el.style.visibility = 'visible'; if (M.calm || far < 3) return;
+  /* on the way back the headline is moving with the page, so in a fast scroll the icon grows out of its own line instead */
+  if (!to && Math.abs(M.vel) * 260 > M.vh * .22) { p.go = p.el.animate([{transform: pose(p.x, p.y, p.w * .4), opacity: 0}, {transform: pose(p.x, p.y, p.w), opacity: 1}], {duration: 180, easing: 'ease-out'}); return; }
+  const frames = []; for (let n = 0; n <= 40; n++) { const e = 1 - (1 - smooth(n / 40)) ** 1.7; frames.push({transform: pose(lerp(x, p.x, e), lerp(y, p.y, e), lerp(w0, p.w, e))}); }
+  p.go = p.el.animate(frames, {duration: clamp(420 + far * .5, 480, 820)});
 };
-/* If the scroll speeds up mid-flight, the scroll carries the icon the rest of the way, so it is home before its card opens. */
-const ROOM = .22, hurry = (p) => { if (!p?.go || p.from == null || p.go.playState !== 'running') return; const all = p.go.effect.getTiming().duration, due = clamp(Math.abs(M.y - p.from) / (M.vh * ROOM)) * all; if (due > (p.go.currentTime || 0) + 8) { if (due >= all) p.go.finish(); else p.go.currentTime = due; } };
-/* A little slack when going back, so an icon on the edge doesn't flutter between two places. */
-const flock = () => { const {vh, y} = M, end = (y - T.top) / vh; apps.forEach((s, j) => { const n = (y - s.pin.top) / vh, L = s.pin.len / vh, marks = [[y / vh, .13 + j * .05], [n, -.74], [n, L + .46], [end, -.44 + j * .07]]; let to = 0; marks.forEach(([v, m], k) => { if (v > m - (phase[j] > k ? .05 : 0)) to = k + 1; }); if (to !== phase[j]) fly(j, to); else hurry(rest[j][to]); tray[j].classList.toggle('out', to === 2); }); const open = phase.some((p) => p > 0 && p < 4); tray[0].parentNode.classList.toggle('open', open); };
+/* A little slack when going back, so an icon on the edge doesn't flutter between two places. The line in the tray marks the app on show. */
+const flock = () => { const {vh, y} = M; apps.forEach((s, j) => { const to = +(y / vh > .13 + j * .05 - (phase[j] > 0 ? .05 : 0)), n = (y - s.pin.top) / vh; if (to !== phase[j]) fly(j, to); tray[j].classList.toggle('now', n > -.5 && n <= s.pin.len / vh + .5); }); tray[0].parentNode.classList.toggle('open', phase.some((p) => p > 0)); };
 
 let docLen = 1, px = 0, py = 0; M.onSize(() => { docLen = Math.max(1, root.scrollHeight - M.vh); });
 
@@ -53,7 +52,7 @@ M.tick(() => {
     el.style.width = W + 'px'; el.style.visibility = go >= 1 ? 'hidden' : ''; el.style.opacity = 1 - seg(go, .75, 1);
     el.style.transform = `translate(${(X + (X - .45) * g * 1.6 * d) * vw - W / 2 - px * 60 * d}px,${(Y - go * d * .9) * vh - W * 1.08 + bob * 10 * d - py * 40 * d}px) scale(${lerp(.2, 1, came) * (1 + g * d * 1.1)}) rotate(${[-10, 7, 9][j] + bob * 1.5 + (1 - came) * 40 + go * [-14, 10, 16][j]}deg)`; });
 
-  /* 2. the icons leave the headline for the header, and each one opens into its own card */
+  /* 2. the icons leave the headline for the header, and each card opens out from its own icon */
   if (i >= 1) flock();
   apps.forEach((s, j) => {
     const n = s.pin.near, L = s.pin.len / vh;
@@ -61,7 +60,7 @@ M.tick(() => {
     if (i < 1) { const hop = seg(i, .1 + j * .08, .3 + j * .08), k = inOut(seg(i, .5 + j * .04, .88 + j * .04)), at = mix([vw / 2 + (j - 1) * (S0 + G0) - S0 / 2, M.tall / 2 - S0 / 2 + (1 - out(hop)) * S0 * 1.6 - Math.sin(hop * Math.PI) * 26, S0], box(slots[j]), k); icons[j].style.transform = `translate(${at[0]}px,${at[1]}px) scale(${at[2] / 128})`; icons[j].style.opacity = seg(i, .1 + j * .08, .16 + j * .08); }
     if (n < -1.1 || n > L + 1.1) return;
     const open = inOut(seg(n, -.54, -.12)), q = 1 - open, [ft, fr, fb, fl, fw] = s.fold;
-    s.card.style.clipPath = open >= 1 ? '' : `inset(${ft * q}px ${fr * q}px ${fb * q}px ${fl * q}px round ${lerp(fw * .22, small ? 24 : 32, open)}px)`; s.card.style.visibility = open <= .01 ? 'hidden' : '';
+    s.card.style.clipPath = open >= 1 ? '' : `inset(${ft * q}px ${fr * q}px ${fb * q}px ${fl * q}px round ${lerp(fw * .22, small ? 24 : 32, open)}px)`; 
     s.card.classList.toggle('open', n > -.3);
     /* the screens arrive from far off, hang beside the card, then go past you */
     const come = out(seg(n, -.62, .06)), gone = smooth(seg(n, L + .02, L + .9)), side = j === 1 ? -1 : 1, bobb = M.calm ? 0 : Math.sin(M.t * .8 + j * 2);
