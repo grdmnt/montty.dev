@@ -171,12 +171,11 @@ for (const ev of ['pointerenter', 'focus']) logo.addEventListener(ev, () => { if
 }
 /* It puts up with the light switch for a while. After that, the switch goes. A reload brings it back. */
 let flips = 0, flung = null; const toggle = document.querySelector('.theme-toggle'), moods = ['can you make up your mind?', 'please, the screen flashing is making my eyes hurt.', 'one more time and I’m deleting that.'];
-const lose = () => { if (!toggle.isConnected) return; const go = toggle.previousElementSibling; if (toggle.matches(':focus-visible')) go.focus({preventScroll: true}); toggle.remove(); };
+const lose = () => { if (!toggle.isConnected) return; const go = toggle.previousElementSibling; if (toggle.matches(':focus-visible')) go.focus({preventScroll: true}); toggle.style.visibility = 'hidden'; toggle.disabled = true; };
 async function toss(c) {
   const r = toggle.getBoundingClientRect(), el = toggle.cloneNode(true), side = r.left > M.vw / 2 ? -1 : 1; el.setAttribute('aria-hidden', 'true'); el.tabIndex = -1; el.className = 'theme-toggle flung'; el.style.width = r.width + 'px'; el.style.height = r.height + 'px'; document.body.append(el);
   flung = {el, x: r.left, y: r.top, a: 0, dx: r.left - c.x, dy: r.top - c.y, held: true}; toggle.style.visibility = 'hidden'; c.tap();
   const from = [co.x, co.y]; await c.wait(220); await c.go(() => [from[0] - side * 14, from[1] + 96], 420, .1); await c.wait(160);
-  toggle.animate([{width: r.width + 'px'}, {width: 0, padding: 0, marginLeft: '-6px'}], {duration: 380, delay: 200, easing: 'ease-in-out', fill: 'forwards'}).id = 'shut'; toggle.style.minWidth = 0; toggle.style.overflow = 'hidden';
   await c.go(() => [clamp(from[0] + side * 150, 60, M.vw - 60), from[1] + 34], 190, 0); Object.assign(flung, {held: false, vx: side * M.vw * .95, vy: -M.vh * .35, w: side * 720});
   await c.wait(620); await c.say('much better.');
 }
