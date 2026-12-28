@@ -25,10 +25,14 @@ const fly = (j, to) => {
   const old = phase[j] < 0 ? {el: icons[j]} : rest[j][phase[j]], p = rest[j][to], [x0, y0, w0] = middle(old.el.getBoundingClientRect()), h = p.host.getBoundingClientRect(), x = x0 - h.left, y = y0 - h.top, far = Math.hypot(p.x - x, p.y - y), arc = to === 2 ? 1 : 0; phase[j] = to;
   if (old !== p) { old.el.style.visibility = 'hidden'; old.go?.cancel(); } p.go?.cancel(); p.el.style.visibility = 'visible'; if (M.calm || far < 3) return;
   const frames = []; for (let n = 0; n <= 40; n++) { const e = 1 - (1 - smooth(n / 40)) ** 1.7, b = Math.sin(e * Math.PI) * arc; frames.push({transform: pose(lerp(x, p.x, e) + b * M.vw * .05, lerp(y, p.y, e), lerp(w0, p.w, e), b * -9)}); }
-  p.go = p.el.animate(frames, {duration: clamp(420 + far * .5, 480, 820)});
+  /* the place it is flying to moves with the page, so in a fast scroll there is no time for the trip: it grows out of its own slot instead */
+  const quick = p.host !== bar && M.vh * ROOM / Math.max(.01, Math.abs(M.vel)) < 260;
+  p.go = quick ? p.el.animate([{transform: pose(p.x, p.y, p.w * .4), opacity: 0}, {transform: pose(p.x, p.y, p.w), opacity: 1}], {duration: 180, easing: 'ease-out'}) : p.el.animate(frames, {duration: clamp(420 + far * .5, 480, 820)}); p.from = quick || p.host === bar ? null : M.y;
 };
+/* If the scroll speeds up mid-flight, the scroll carries the icon the rest of the way, so it is home before its card opens. */
+const ROOM = .22, hurry = (p) => { if (!p?.go || p.from == null || p.go.playState !== 'running') return; const all = p.go.effect.getTiming().duration, due = clamp(Math.abs(M.y - p.from) / (M.vh * ROOM)) * all; if (due > (p.go.currentTime || 0) + 8) { if (due >= all) p.go.finish(); else p.go.currentTime = due; } };
 /* A little slack when going back, so an icon on the edge doesn't flutter between two places. */
-const flock = () => { const {vh, y} = M, end = (y - T.top) / vh; apps.forEach((s, j) => { const n = (y - s.pin.top) / vh, L = s.pin.len / vh, marks = [[y / vh, .13 + j * .05], [n, -.74], [n, L + .24], [end, -.44 + j * .07]]; let to = 0; marks.forEach(([v, m], k) => { if (v > m - (phase[j] > k ? .05 : 0)) to = k + 1; }); if (to !== phase[j]) fly(j, to); tray[j].classList.toggle('out', to === 2); }); const open = phase.some((p) => p > 0 && p < 4); tray[0].parentNode.classList.toggle('open', open); };
+const flock = () => { const {vh, y} = M, end = (y - T.top) / vh; apps.forEach((s, j) => { const n = (y - s.pin.top) / vh, L = s.pin.len / vh, marks = [[y / vh, .13 + j * .05], [n, -.74], [n, L + .46], [end, -.44 + j * .07]]; let to = 0; marks.forEach(([v, m], k) => { if (v > m - (phase[j] > k ? .05 : 0)) to = k + 1; }); if (to !== phase[j]) fly(j, to); else hurry(rest[j][to]); tray[j].classList.toggle('out', to === 2); }); const open = phase.some((p) => p > 0 && p < 4); tray[0].parentNode.classList.toggle('open', open); };
 
 let docLen = 1, px = 0, py = 0; M.onSize(() => { docLen = Math.max(1, root.scrollHeight - M.vh); });
 
