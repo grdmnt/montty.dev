@@ -7,7 +7,7 @@ const nights = [['#far img:nth-child(1)', '/home/farcast-today.webp', '/home/far
 const dress = (dark) => nights.forEach(([q, day, night]) => { document.querySelector(q).src = dark ? night : day; });
 addEventListener('load', () => setTimeout(() => [...nights.map((n) => n[2]), '/home/farcast-moon.webp', '/home/farcast-stars.webp'].forEach((f) => { new Image().src = f; }), 1500));
 
-const page = $('page'), icons = [...$('icons').children], slots = [...document.querySelectorAll('.slot')], tray = [...document.querySelectorAll('.tray a')];
+const page = $('page'), bar = document.querySelector('.top'), icons = [...$('icons').children], slots = [...document.querySelectorAll('.slot')], tray = [...document.querySelectorAll('.tray a')];
 const apps = [...document.querySelectorAll('.scene')].map((el) => ({pin: M.pin(el), card: el.querySelector('.app'), land: el.querySelector('.land'), a: el.id === 'dinnit' ? el.querySelector('.float').children : el.querySelectorAll('.float img'), float: el.querySelector('.float')}));
 /* Once an icon has landed it is swapped for a copy that sits in the page itself, so it scrolls with its card or its line
    instead of being placed again on every frame, which Safari shows a moment late. */
@@ -25,8 +25,8 @@ M.tick(() => {
   const S0 = small ? 58 : 76, G0 = 18, P0 = 24;
   if (i < 1) {
     const o = inOut(seg(i, .46, .92)), born = out(seg(i, 0, .16)), w = lerp((S0 * 3 + G0 * 2 + P0 * 2) * lerp(.5, 1, born), vw, o), h = lerp((S0 + P0 * 2) * lerp(.5, 1, born), M.tall, o), x = (vw - w) / 2, y = (M.tall - h) / 2, r = lerp(30, 0, o), Y = M.y;
-    $('sky').style.clipPath = $('far').style.clipPath = `inset(${y}px ${x}px round ${r}px)`; page.style.clipPath = `inset(${y + Y}px ${x}px ${Math.max(0, page.offsetHeight - Y - y - h)}px round ${r}px)`; page.style.opacity = seg(i, .6, .78); if (i > .74) root.classList.add('ready');
-  } else if ($('desk').style.display !== 'none') { page.style.opacity = page.style.clipPath = $('sky').style.clipPath = $('far').style.clipPath = ''; $('desk').style.display = 'none'; }
+    $('sky').style.clipPath = $('far').style.clipPath = `inset(${y}px ${x}px round ${r}px)`; page.style.clipPath = `inset(${y + Y}px ${x}px ${Math.max(0, page.offsetHeight - Y - y - h)}px round ${r}px)`; page.style.opacity = seg(i, .6, .78); bar.style.opacity = seg(i, .82, .92); if (i > .74) root.classList.add('ready');
+  } else if ($('desk').style.display !== 'none') { bar.style.opacity = page.style.opacity = page.style.clipPath = $('sky').style.clipPath = $('far').style.clipPath = ''; $('desk').style.display = 'none'; }
 
   /* real screens hang in the sky at three depths; scrolling flies you past them */
   if (M.mouse.on && !M.calm) { px += ((M.mouse.x / vw - .5) - px) * .06; py += ((M.mouse.y / vh - .5) - py) * .06; }
@@ -154,8 +154,8 @@ for (const ev of ['pointerenter', 'focus']) logo.addEventListener(ev, () => { if
   const more = $('more'), door = document.createElement('div'); door.id = 'door'; document.body.append(door); let frame = null, late = 0, open = false;
   const show = () => { if (open) return; open = true; shut(); co.hush(); const r = more.getBoundingClientRect(), seen = r.bottom > 0 && r.top < M.vh; door.style.setProperty('--x', (seen ? r.left + r.width * .9 : M.vw / 2) + 'px'); door.style.setProperty('--y', (seen ? r.bottom : M.vh / 2) + 'px');
     frame = document.createElement('iframe'); frame.title = 'How I work'; frame.src = '/how-i-work/' + (root.dataset.theme === 'dark' ? '#dark' : ''); door.replaceChildren(frame); door.className = ''; door.getBoundingClientRect(); door.className = 'on'; root.classList.add('away'); clearTimeout(late); late = setTimeout(ready, 2500); };
-  const ready = () => { clearTimeout(late); setTimeout(() => { if (!open) return; door.classList.add('ready'); frame.focus(); page.inert = true; M.co.on = false; }, M.calm ? 0 : 520); };
-  const close = () => { if (!open) return; open = false; page.inert = false; M.co.on = true; root.classList.remove('away'); door.className = 'off'; setTimeout(() => { if (!open) { door.className = ''; door.replaceChildren(); more.classList.add('quiet'); more.focus({preventScroll: true}); } }, M.calm ? 0 : 650); };
+  const ready = () => { clearTimeout(late); setTimeout(() => { if (!open) return; door.classList.add('ready'); frame.focus(); page.inert = bar.inert = true; M.co.on = false; }, M.calm ? 0 : 520); };
+  const close = () => { if (!open) return; open = false; page.inert = bar.inert = false; M.co.on = true; root.classList.remove('away'); door.className = 'off'; setTimeout(() => { if (!open) { door.className = ''; door.replaceChildren(); more.classList.add('quiet'); more.focus({preventScroll: true}); } }, M.calm ? 0 : 650); };
   const route = () => location.hash === '#how-i-work' ? show() : close();
   more.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); location.hash = 'how-i-work'; });
   /* Coming back puts the keyboard's place on the link, but only shows the outline once a key is used. */

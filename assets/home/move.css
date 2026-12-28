@@ -3,7 +3,8 @@
 @font-face{font-family:Fraunces;src:url(fraunces.ttf) format("truetype");font-weight:600;font-display:swap}
 :root{--pen:#6F8BFF;--pt:#ff4f9a;--pt-ink:#101012}html{scroll-behavior:auto;background:#63b4ea}[data-theme=dark]{background:#1a2560}body{overflow-x:clip;background:none}
 #page{position:relative;z-index:3}
-.top{position:sticky;top:0;z-index:12}.site-header{padding:14px 0;flex-wrap:nowrap}.left{display:flex;align-items:center;gap:18px}
+/* fixed and outside the page: Safari lets a sticky bar slip while other things are changing under it */
+#page{padding-top:72px}.top{position:fixed;left:0;right:0;top:0;z-index:12;pointer-events:none}.top :is(a,button){pointer-events:auto}.site-header{padding:14px 0;flex-wrap:nowrap}.left{display:flex;align-items:center;gap:18px}
 .tray{display:flex;gap:9px}.tray a{width:28px;min-height:44px;display:block}
 .hero h1 .slot{width:.86em;height:.86em;flex:none}.hero{min-height:calc(80svh - 72px);justify-content:center;padding-top:20px}
 #icons img{position:fixed;left:0;top:0;width:128px;height:128px;border-radius:22%;transform-origin:0 0;z-index:14;pointer-events:none;will-change:transform}#icons img:not(:last-child){box-shadow:0 0 0 2px rgba(128,128,140,.45)}
@@ -15,7 +16,7 @@
 
 
 .scene{height:250vh}.scene>.hold{display:flex;align-items:center;padding-top:72px}.scene>.hold>.wrap{width:100%}
-.scene>.hold{overflow:visible}.scene>.hold>.wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,80px);align-items:center}
+.scene>.hold{overflow:visible;overflow-x:clip}.scene>.hold>.wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,80px);align-items:center}
 .scene .app{display:block;padding:clamp(26px,3.2vw,46px);border-radius:28px;box-shadow:0 22px 44px rgba(24,28,80,.2)}#eat-in .app{order:2}.float{will-change:transform;position:relative}
 .app-text>*:not(.app-brand):not(.land),.app-brand>*:not(.land){transition:opacity .5s calc(var(--n,0)*70ms),transform .7s calc(var(--n,0)*70ms) cubic-bezier(.2,.7,.2,1)}
 .app-text>:nth-child(2){--n:1}.app-text>:nth-child(3){--n:2}.app-text>:nth-child(4){--n:3}.app-text>:nth-child(5){--n:4}
@@ -55,7 +56,7 @@
  .float.phones{gap:12px}.float.phones img{height:min(42svh,97%,82vw);width:auto}.float.phones .time{height:min(42svh,97%,82vw)}.float.phones .time img{height:100%}.float.devices{width:92%;align-self:center;flex:0 1 auto;margin:auto 0}
 .dinnit h2{font-size:23px!important}.eat-in h2,.farcast h2{font-size:28px!important}.app-text p{font-size:15px!important}
 }
-#page{overflow-x:clip}
+/* Clip each pinned part, never something around it: a clip on an outer box stops Safari pinning it while you scroll. */
 /* the tray: slides out of the name tag as the icons arrive; a slot stays marked while its app is out */
 .left{gap:6px!important}.tray{height:44px;padding:0 9px;background:var(--bg);clip-path:inset(0 calc(100% - var(--open,0)*100%) 0 0);transition:background .3s}.tray a{position:relative}.tray a:hover{opacity:1}
 .tray a::before{content:"";position:absolute;left:0;top:8px;width:100%;aspect-ratio:1;border-radius:22%;background:color-mix(in srgb,var(--fg) 9%,var(--bg));box-shadow:inset 0 1px 3px color-mix(in srgb,var(--fg) 32%,transparent)}
