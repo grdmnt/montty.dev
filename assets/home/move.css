@@ -48,7 +48,7 @@
 #far{position:fixed;inset:0;z-index:2;overflow:clip;pointer-events:none}#far img{position:absolute;left:0;top:0;max-width:none;border-radius:13.7%/6.3%;box-shadow:0 0 0 5px #101012,0 26px 50px rgba(24,28,80,.3);will-change:transform}
 .site-name,.site-header nav>*{background:var(--bg);padding:0 14px!important;transition:background .3s,color .3s}.site-name{background:var(--fg);color:var(--bg)}.site-header nav{gap:6px!important}
 .hl{background:var(--fg);color:var(--bg);padding:.06em .28em .1em;-webkit-box-decoration-break:clone;box-decoration-break:clone}.paper{background:var(--bg);color:var(--fg);box-shadow:0 18px 34px rgba(24,28,80,.22)}
-.hero{justify-content:flex-start;min-height:calc(100svh - 72px);padding:clamp(20px,7vh,70px) 0 7vh;justify-content:space-between}.hero h1{gap:.16em;font-size:clamp(23px,4.7vw,68px);line-height:1.3;font-weight:800}.hero h1>span,.hero .u{padding:.04em .26em .08em}.hero h1>span{background:var(--fg);color:var(--bg)}.hero .u{background:var(--accent);color:#101012;text-decoration:none}.hero h1 a{transition:clip-path .7s calc(var(--i,0)*120ms) steps(18),translate .25s}.hero h1 a:hover{opacity:1;translate:12px 0}
+.hero{justify-content:flex-start;min-height:calc(100svh - 72px);padding:clamp(20px,7vh,70px) 0 7vh;justify-content:space-between}.hero h1{gap:.16em;font-size:clamp(23px,4.7vw,68px);line-height:1.3;font-weight:800}.hero h1>span,.hero .u{padding:.04em .26em .08em}.hero h1>span{background:var(--fg);color:var(--bg)}.hero .u{background:var(--accent);color:#101012;text-decoration:none}.hero h1 a{transition:clip-path .7s calc(var(--i,0)*120ms) steps(18),translate .25s}.hero h1 a:hover{opacity:1}.hero .u{transition:translate .25s}.hero h1 a:hover .u{translate:12px 0}
 .bio{max-width:580px;padding:20px 22px;background:var(--bg);color:var(--fg);box-shadow:0 18px 34px rgba(24,28,80,.22)}.bio>div{display:grid}.bio p{grid-area:1/1;max-width:none;color:inherit;clip-path:inset(0 0 100% 0);visibility:hidden;transition:clip-path .45s cubic-bezier(.3,.7,.2,1),visibility 0s .45s}.bio p.on{clip-path:inset(0);visibility:visible;transition:clip-path .55s .12s cubic-bezier(.3,.7,.2,1)}.bio p:not(.on){transition:none}.bio button{min-height:44px;padding:0;border:0;background:none;font:inherit;font-size:14px;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:4px}.bio button:hover{color:var(--fg)}.bio button span{display:inline-block;margin-left:4px}
 @media(max-width:819px){
  .hero h1{font-size:clamp(20px,6.1vw,40px)}.site-name{font-size:16px}.site-header nav>*,.site-name{padding:0 10px!important}.bio{padding:14px 16px;margin-bottom:26px}.hero .bio p{font-size:15px;line-height:1.55}
@@ -58,7 +58,7 @@
 }
 /* Clip each pinned part, never something around it: a clip on an outer box stops Safari pinning it while you scroll. */
 /* the tray: slides out of the name tag as the icons arrive; a slot stays marked while its app is out */
-.left{gap:6px!important}.tray{height:44px;padding:0 9px;background:var(--bg);clip-path:inset(0 calc(100% - var(--open,0)*100%) 0 0);transition:background .3s}.tray a{position:relative}.tray a:hover{opacity:1}
+.left{gap:6px!important}.tray{height:44px;padding:0 9px;background:var(--bg);clip-path:inset(0 100% 0 0);pointer-events:none;transition:background .3s,clip-path .5s .15s cubic-bezier(.3,.7,.2,1)}.tray.open{clip-path:inset(0);transition-delay:0s}.top .tray:not(.open) a{pointer-events:none}.tray a{position:relative}.tray a:hover{opacity:1}
 .tray a::before{content:"";position:absolute;left:0;top:8px;width:100%;aspect-ratio:1;border-radius:22%;background:color-mix(in srgb,var(--fg) 9%,var(--bg));box-shadow:inset 0 1px 3px color-mix(in srgb,var(--fg) 32%,transparent)}
 .tray a::after{content:"";position:absolute;left:50%;bottom:2px;width:12px;height:2px;margin-left:-6px;background:var(--fg);transform:scaleX(0);transition:transform .3s}.tray a.out::after{transform:none}
 @media(max-width:819px){.tray{padding:0 8px}.tray a::before{top:10px}}
@@ -119,6 +119,7 @@ html.wait body>:not(#desk){visibility:hidden}
 
 /* Safari takes the width of these from the pictures' own size, so the shape is given outright. */
 @media(max-width:819px){.float.phones :is(.table,.time){width:auto;min-width:0}.float.phones .table{aspect-ratio:786/1704}.float.phones .time{aspect-ratio:640/1391}.float.phones :is(.table,.time)>img{position:absolute;inset:0;width:100%;height:100%;margin:0}}
-.slot,.land{position:relative}.seat{border-radius:22%;position:absolute;inset:0;width:100%!important;height:100%!important;margin:0!important;visibility:hidden}
+.hero{position:relative}.perch{position:absolute;left:0;top:0;z-index:3;width:128px;height:128px;max-width:none;border-radius:22%;visibility:hidden;pointer-events:none;will-change:transform}
+.last>.hold{overflow:visible;overflow-x:clip}
 .float,.float>*{will-change:transform}
 #sky .n{visibility:hidden;transition:opacity .9s,visibility 0s .9s}[data-theme=dark] #sky .n{visibility:visible;transition:opacity .9s}

@@ -34,10 +34,10 @@ function physics() { clock = Math.min(clock + M.dt, 50); while (clock >= 16.6) {
 const at = (i) => I.p * 6 - i; /* 0 to 1 while principle i is being read */
 /* Safari and phones keep scrolling on their own while a script tries to hold the page still, and the two fight over it.
    There, the same resting places are ordinary scroll snap points instead. */
-const native = M.touch || /Apple/.test(navigator.vendor), rests = [...[.15, 1.5, 2.5, 3.5, 4.5, 5.5].map((n) => [I, n / 6]), [S, .27], [S, .47], [S, .72], [S, .92]];
+const native = M.touch || /Apple/.test(navigator.vendor), rests = [...[native ? .5 : .15, 1.5, 2.5, 3.5, 4.5, 5.5].map((n) => [I, n / 6]), [S, .27], [S, .47], [S, .72], [S, .92]];
 /* Every block, and every part of Stark, catches the scroll once, so a hard flick can't run past several of them. What's left of a flick is
    ignored; a new one (or a finger that keeps pushing) moves on to the next block. */
-if (native) { root.classList.add('snap'); rests.forEach(([pin, q]) => { const m = document.createElement('i'); m.className = 'rest'; m.style.setProperty('--q', q); pin.el.append(m); }); }
+if (native) { root.classList.add('snap'); [...rests.slice(0, 6), ...[.04, .42, .8, 1.18, 1.56].map((n) => [S, n / 1.72]), [E, .35]].forEach(([pin, q]) => { const m = document.createElement('i'); m.className = 'rest'; m.style.setProperty('--q', q); pin.el.append(m); }); }
 else {
   let was = scrollY, stop = null, since = 0, free = false, touched = false, lastWheel = 0, rate = 0, first = 0, low = 0, way = 0;
   const catchAt = (i, now) => { stop = i; since = now; touched = false; first = low = rate; };
@@ -65,9 +65,9 @@ const set = (el, transform, k, read) => { el.style.transform = transform; el.sty
 function stack() {
   const {vw, vh, small, calm, t} = M, fun = calm ? 0 : 1, q = S.near, done = E.p > .3 && !small, away = q > .42;
   if (!stood && M.intro >= .1) { stood = true; pour(.6); }
-  side = -1; for (let i = 0; i < 6; i++) if ((i ? at(i) > .06 : I.near > (small ? -.7 : -.5)) && at(i) < .9 && q < -.8) side = i; /* the first one comes up as the introduction leaves */
+  side = -1; for (let i = 0; i < 6; i++) if ((i ? at(i) > .06 : M.y > vh * (small ? .3 : .5)) && at(i) < .9 && q < -.8) side = i; /* the first one comes up as the introduction leaves */
   const e = 1 - Math.exp(-M.dt / 220), mx = M.mouse.on && !held ? M.mouse.x / vw - .5 : 0, my = M.mouse.on && !held ? M.mouse.y / vh - .5 : 0; sway = lerp(sway, mx * 14, e); nod = lerp(nod, -my * 10, e);
-  const cube = q > -.72 && !done, join = calm ? (cube ? 1 : 0) : inOut(seg(q, -.72, -.05)), swell = calm ? (q > .72 ? 1 : 0) : inOut(seg(q, .7, 1.25)), [tx, ty] = [lerp(vw / 2, cx || vw / 2, swell), lerp(vh / 2, cy || vh / 2, swell)], size = Math.min(vw * .27, vh * .22), [gx, gy] = [-22 + Math.sin(t * .7) * 3 * fun, -34 + (q * 22) * fun];
+  const cube = q > -.72 && !done, join = calm ? (cube ? 1 : 0) : inOut(seg(q, -.72, -.05)), swell = calm ? (q > .72 ? 1 : 0) : inOut(native ? seg(q, .5, .82) : seg(q, .7, 1.25)), [tx, ty] = [lerp(vw / 2, cx || vw / 2, swell), lerp(vh / 2, cy || vh / 2, swell)], size = Math.min(vw * .27, vh * .22), [gx, gy] = [-22 + Math.sin(t * .7) * 3 * fun, -34 + (q * 22) * fun];
   if (!cube && blocks[0].mode === 'cube') blocks.forEach((n) => { if (done) return; n.mode = 'off'; loosen(n, n.x, n.y, n.a); n.k = b / B; });
   if (done && blocks[0].mode === 'cube') pour(.66); if (away && !done && blocks[0].mode !== 'cube') blocks.forEach((n) => { lift(n); n.mode = 'cube'; });
   physics();
@@ -166,7 +166,11 @@ function stark(p) {
 const cards = {arrive: all('#arrive .say'), stark: all('#stark .say'), end: all('#end .say')}, was = {};
 const turnTo = (name, i) => { if (was[name] === i) return; was[name] = i; cards[name].forEach((s, k) => { s.classList.toggle('on', k === i); s.classList.toggle('past', k < i); }); };
 const T = [.17, .36, .575, .81, .985];
+/* With snapping, the stops are closer together than the scenes were drawn for, so the way through them is mapped here. */
+const track = [[0, 0], [.42, .27], [.8, .47], [1.18, .72], [1.56, .92], [1.72, 1]];
+const remap = () => { const r = S.near; S.near = r < 0 ? r * 2.6 : r < .42 ? r * 2.057 : r + .444; let k = 1; while (k < track.length - 1 && r > track[k][0]) k++; const [[a, u], [b, v]] = [track[k - 1], track[k]]; S.p = lerp(u, v, seg(r, a, b)); };
 M.tick(() => {
+  if (native) remap();
   const {vh} = M, s = S.near > 0 ? S.p : 0, all2 = clamp(M.sy / Math.max(1, M.docH - vh)), dusk = smooth(seg(S.near, .2, .8)) * (1 - smooth(seg(E.p, .02, .26)));
   sky.forEach((n) => { n.style.transform = `translateY(${-all2 * 2.35 * vh}px)`; }); const dark = root.dataset.theme === 'dark' ? 1 : dusk; night.style.opacity = dark; night.style.visibility = dark > .001 ? '' : 'hidden'; $('void').style.opacity = dusk;
   turnTo('arrive', M.y < vh * .42 ? 0 : 1); stack(); stark(s); let k = -1; T.forEach((t, i) => { if (s >= t) k = i; }); turnTo('stark', k); turnTo('end', E.p > .2 ? 0 : -1);
