@@ -142,3 +142,4 @@ html.wait body>:not(#desk){visibility:hidden}
 html:not(.live) #far,html:not(.live) #icons{visibility:hidden}#far img:not(.got){visibility:hidden!important}
 #sky img:not(.n){transition:opacity .6s}#sky img:not(.n):not(.got){opacity:0}
 .still .slot{background:center/contain no-repeat;border-radius:22%}.still h1 a[href="#dinnit"] .slot{background-image:url(dinnit-icon.webp)}.still h1 a[href="#eat-in"] .slot{background-image:url(eat-in-icon.webp)}.still h1 a[href="#farcast"] .slot{background-image:url(farcast-icon.webp)}
+.still #fun path{stroke-width:9px;opacity:1}.still #fun{filter:drop-shadow(1px 1px 0 #fff) drop-shadow(-1px -1px 0 #fff) drop-shadow(1px -1px 0 #fff)}
