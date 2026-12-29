@@ -1,15 +1,10 @@
 <!doctype html>
 <html lang="{{ site.Language.LanguageCode }}" data-theme="light">
 <head>
-{{ partial "home-head.html" (dict "page" . "css" (slice "home/main.css" "home/motion.css" "home/move.css")) }}
+{{ partial "home-head.html" (dict "page" . "css" (slice "home/main.css" "home/motion.css" "home/move.css") "js" (slice "home/motion.js" "home/move.js")) }}
 </head>
 <body>
-<script>
-// Keeps the unplaced pictures out of sight until move.js has put them in position.
-document.documentElement.classList.add('wait');
-setTimeout(() => document.documentElement.classList.remove('wait'), 10000);
-</script>
-<div id="desk"></div><div id="sky" aria-hidden="true"><picture><source media="(max-width:500px)" srcset="/home/day-phone.webp"><img src="/home/day.webp" alt="" fetchpriority="high"></picture><picture><source media="(max-width:500px)" data-srcset="/home/night-phone.webp"><img class="n" data-src="/home/night.webp" alt=""></picture></div>
+<div id="desk"></div><div id="sky" aria-hidden="true"><picture><source media="(max-width:500px)" srcset="/home/day-phone.webp"><img src="/home/day.webp" alt=""></picture><picture><source media="(max-width:500px)" data-srcset="/home/night-phone.webp"><img class="n" data-src="/home/night.webp" alt=""></picture></div>
 <div id="far" aria-hidden="true"><img src="/home/farcast-today.webp" alt=""><img src="/home/eat-in-phone.webp" alt=""><img src="/home/dinnit-table-3.webp" alt=""></div>
 <div class="top"><div class="wrap"><header class="site-header">
 <div class="left"><a class="site-name" href="#top">montty.dev</a><div class="tray"><a href="#dinnit" aria-label="Dinnit"></a><a href="#eat-in" aria-label="Eat In"></a><a href="#farcast" aria-label="Farcast"></a></div></div>
@@ -58,10 +53,10 @@ setTimeout(() => document.documentElement.classList.remove('wait'), 10000);
 <div class="reason" id="why-eat-in" data-for="eat-in"><div class="bar"><span>the real reason</span><u></u><u></u></div><div class="proof" aria-hidden="true"><div class="week" aria-hidden="true"><div class="day"><b>mon</b><span class="out">out</span><span class="in">in</span></div><div class="day"><b>tue</b><span class="out">out</span><span class="in">in</span></div><div class="day"><b>wed</b><span class="out">out</span><span class="in">in</span></div><div class="day"><b>thu</b><span class="out">out</span><span class="in">in</span></div><div class="day"><b>fri</b><span class="out">out</span><span class="in">in</span></div><div class="day"><b>sat</b><span class="out">out</span><span class="in">in</span></div><div class="day"><b>sun</b><span class="out">out</span><span class="in">in</span></div></div></div><p>We were eating out more than we were eating in, and it adds up. This is my push to get us cooking at home more and saving some money. Yes, it competes with the app for splitting dinner.</p></div>
 <div class="reason" id="why-farcast" data-for="farcast"><div class="bar"><span>the real reason</span><u></u><u></u></div><div class="proof" aria-hidden="true"><img decoding="async" fetchpriority="low" src="/home/goalie.webp" alt=""></div><p>It started as Goalie, a small page I made for our own savings goals back when AI wasn't that smart yet. Then a friend kept using it too, so I sat down and made one properly.</p><a href="https://goalie.montty.dev" target="_blank" rel="noopener">goalie.montty.dev</a></div>
 </div>
-<div id="icons" aria-hidden="true"><img src="/home/dinnit-icon.webp" alt=""><img src="/home/eat-in-icon.webp" alt=""><img src="/home/farcast-icon.webp" alt=""></div>
+<div id="icons" aria-hidden="true"><img src="/home/dinnit-icon.webp" fetchpriority="high" alt=""><img src="/home/eat-in-icon.webp" fetchpriority="high" alt=""><img src="/home/farcast-icon.webp" fetchpriority="high" alt=""></div>
 {{ range slice "home/motion.js" "home/move.js" -}}
 {{ $js := resources.Get . | minify | fingerprint -}}
-<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
+<script fetchpriority="high" src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
 {{ end -}}
 {{ partial "count.html" . }}</body>
 </html>

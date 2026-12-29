@@ -5,6 +5,16 @@
 <title>{{ $title }}</title>
 <meta name="description" content="{{ $description }}">
 <meta name="theme-color" content="#ffffff">
+{{ if .page.IsHome }}<script>
+// The opening waits for move.js and the first pictures. If they take longer than 2.5 seconds, the page is shown as it is,
+// without the opening ("still"), and starts moving once move.js is here.
+{
+  const c = document.documentElement.classList; c.add('wait');
+  document.addEventListener('load', (e) => { if (e.target.tagName === 'IMG') e.target.classList.add('got'); }, true);
+  setTimeout(() => { if (c.contains('wait')) { c.remove('wait'); c.add('still', 'ready'); } }, 2500);
+}
+</script>
+{{ end -}}
 <link rel="canonical" href="{{ .page.Permalink }}">
 {{ partial "share.html" (dict "page" .page "description" $description) -}}
 <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png">
@@ -16,4 +26,8 @@
 {{ range .css -}}
 {{ $css := resources.Get . | minify | fingerprint -}}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+{{ end -}}
+{{ range .js -}}
+{{ $js := resources.Get . | minify | fingerprint -}}
+<link rel="preload" href="{{ $js.RelPermalink }}" as="script" integrity="{{ $js.Data.Integrity }}">
 {{ end -}}

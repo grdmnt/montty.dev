@@ -209,7 +209,14 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') shut(); });
 document.addEventListener('pointerdown', (e) => { if (why && !e.target.closest('.why, .reason')) shut(); });
 M.tick(() => { if (!why) return; if (Math.abs(M.y - whyY) > M.vh * .1) shut(); else if (why.getAttribute('aria-expanded') === 'true') place(why); });
 
- M.start();
+/* The opening plays once the sky and the icons can be drawn. If the page had to show itself before that, there is no opening:
+   everything takes its place at once, starting from where it already is. */
+const begin = () => {
+  if (begin.done) return; begin.done = true;
+  if (root.classList.contains('still')) { M.intro = 1; ink.finish(); icons.forEach((el, j) => { const [x, y, w] = box(slots[j]); el.style.transform = `translate(${x}px,${y}px) scale(${w / 128})`; }); }
+  M.start();
+  requestAnimationFrame(() => requestAnimationFrame(() => { root.classList.add('live'); root.classList.remove('wait', 'still'); }));
+};
+Promise.all([sky[0], ...icons].map((im) => im.decode().catch(() => {}))).then(begin);
+if (root.classList.contains('still')) begin(); else new MutationObserver((_, o) => { if (root.classList.contains('still')) { o.disconnect(); begin(); } }).observe(root, {attributes: true, attributeFilter: ['class']});
 }
-
-requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('wait')));
