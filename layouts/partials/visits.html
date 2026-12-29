@@ -1,0 +1,16 @@
+{{- /* The note about visit counting: one line, with the details and an off switch behind it. */ -}}
+<p class="visits">I count visits. No cookies, no ads. <button type="button" id="visits-open">Details</button></p>
+<dialog id="visits" aria-labelledby="visits-title"><div class="bar"><span id="visits-title">what I count</span><button type="button" id="visits-close" aria-label="Close"></button></div>
+<div class="in"><p>Pages opened, buttons tapped, how long you stay, roughly where you are, your kind of phone and browser, and the site that sent you.</p>
+<p>PostHog keeps it in the EU. Your browser gets a random number and forgets it when you close the tab, so I can't tell who you are or if you've been here before. Cloudflare, which hosts the site, also counts visits.</p>
+<label><input type="checkbox" id="visits-off"><i></i><span>Leave me out of PostHog</span></label></div></dialog>
+<script>
+{
+  const box = document.getElementById('visits'), off = document.getElementById('visits-off');
+  try { off.checked = localStorage.getItem('uncounted') === '1'; } catch {}
+  document.getElementById('visits-open').addEventListener('click', () => box.showModal());
+  document.getElementById('visits-close').addEventListener('click', () => box.close());
+  box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
+  off.addEventListener('change', () => { window.uncounted = off.checked; try { if (off.checked) localStorage.setItem('uncounted', '1'); else localStorage.removeItem('uncounted'); } catch {} });
+}
+</script>
