@@ -118,7 +118,7 @@ const inCard = (j, a, b = 9) => () => { const s = S(j).pin; return s.near > .02 
 const berth = () => {
   const {vw, vh, small} = M;
   if (M.y < vh * .45) { const r = home.getBoundingClientRect(); return small ? [vw * .86, r.top + 8] : [r.right + 64, r.top - 34]; }
-  if (T.near > -.35) { const g = $('go').lastElementChild.getBoundingClientRect(); return small ? [vw * .86, g.bottom + 58] : [g.right + 26, g.top + 4]; }
+  if (T.near > -.35) { const g = $('go').lastElementChild.getBoundingClientRect(); return small ? [vw * .86, g.bottom + 14] : [g.right + 26, g.top + 4]; }
   const j = apps.findIndex((s) => s.pin.near > -.4 && s.pin.near < s.pin.len / vh + .4); if (j < 0) return [vw * .88, vh * .5];
   const r = S(j).card.getBoundingClientRect(); return small ? [vw * .86, r.top - 18] : [j === 1 ? r.left - 34 : r.right + 14, r.top + r.height * .86];
 };

@@ -1,5 +1,5 @@
 {{- /* The note about visit counting: one line, with the details and an off switch behind it. */ -}}
-<p class="visits">btw I count anon visits. <button type="button" id="visits-open">Details</button></p>
+<div class="visits">btw I count anon visits to improve this site. <button type="button" id="visits-open">Opt out here.</button></div>
 <dialog id="visits" aria-labelledby="visits-title"><div class="bar"><span id="visits-title">what I count</span><button type="button" id="visits-close" aria-label="Close"></button></div>
 <div class="in"><p>Pages opened, buttons tapped, how long you stay, roughly where you are, your kind of phone and browser, and the site that sent you.</p>
 <p>PostHog keeps it in the EU. Your browser gets a random number and forgets it when you close the tab, so I can't tell who you are or if you've been here before.</p>
@@ -8,6 +8,7 @@
 <script>
 {
   const box = document.getElementById('visits'), off = document.getElementById('visits-off');
+  document.body.append(box);
   try { off.checked = localStorage.getItem('uncounted') === '1'; } catch {}
   document.getElementById('visits-open').addEventListener('click', () => box.showModal());
   document.getElementById('visits-close').addEventListener('click', () => box.close());
