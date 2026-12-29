@@ -48,12 +48,15 @@
 
   /* Glide: links inside the page travel there instead of jumping. */
   let glide = null;
-  M.glideTo = (to) => { to = clamp(to, 0, root.scrollHeight - innerHeight); if (M.calm) return scrollTo(0, to); const d = Math.abs(to - scrollY); glide = { from: scrollY, to, t0: performance.now(), ms: clamp(600 + d * .24, 700, 3200) }; };
+  M.glideTo = (to) => { to = clamp(to, 0, root.scrollHeight - innerHeight); if (M.calm) return scrollTo(0, to); const d = Math.abs(to - scrollY); glide = { from: scrollY, to, t0: performance.now(), ms: clamp(500 + d * .08, 600, 1000) }; };
   for (const ev of ['wheel', 'touchstart', 'keydown']) addEventListener(ev, () => { glide = null; }, { passive: true });
+  /* A second tap on the same link, before it has arrived, goes straight there instead of starting the trip again. */
+  let asked = {};
   document.addEventListener('click', (e) => {
     const a = e.target.closest?.('a[href^="#"]'); if (!a) return; e.preventDefault();
     const id = a.getAttribute('href'), el = id === '#top' ? null : document.querySelector(id);
-    M.glideTo(el ? M.topOf(el) + (+el.dataset.at || 0) * Math.max(0, el.offsetHeight - innerHeight) - (el.classList.contains('pin') ? 0 : innerHeight * .13) : 0);
+    const to = el ? M.topOf(el) + (+el.dataset.at || 0) * Math.max(0, el.offsetHeight - innerHeight) - (el.classList.contains('pin') ? 0 : innerHeight * .13) : 0, again = asked.id === id && performance.now() - asked.at < 2000; asked = {id, at: performance.now()};
+    if (again) { glide = null; scrollTo(0, to); } else M.glideTo(to);
   });
 
   addEventListener('scroll', () => { M.lastScroll = performance.now(); }, { passive: true });
